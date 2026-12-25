@@ -1,21 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>2027 · A Special New Year Experience</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Year 2027 ✨</title>
+  <!-- Geist Font (400 / 500 / 600) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <div id="stage">
-    <!-- Stage 1 & 4 Background WebGL2 Golden Fibres -->
     <canvas id="fibreCanvas"></canvas>
-
-    <!-- Stage 2 & 3 WebGL2 3D Ring of Mood Cards -->
-    <canvas id="ringCanvas" class="hidden" tabindex="0" aria-label="3D ring of 2026 mood cards. Drag or scroll to spin, tap to open."></canvas>
 
     <!-- Top Fixed Nav -->
     <header class="nav" id="mainNav">
@@ -34,42 +31,40 @@
         <span class="brand-name">2027 · AURA</span>
       </div>
 
-      <nav class="nav-links" aria-label="Steps">
-        <span data-step="1" class="is-active">WELCOME</span>
-        <span data-step="2">2026 RING</span>
-        <span data-step="3">MESSAGE</span>
-        <span data-step="4">2027 HUB</span>
+      <nav class="nav-links" aria-label="Sections">
+        <span>WELCOME</span>
+        <span>MEMORIES</span>
+        <span>HOPE</span>
+        <span>NEW YEAR</span>
       </nav>
 
       <div class="nav-cta">
-        <button type="button" id="frontViewBtn" class="nav-pill hidden">FRONT VIEW</button>
-        <span id="navSenderPill" class="nav-pill">2027 EDITION</span>
+        <span id="navSenderPill">SPECIAL EDITION</span>
       </div>
     </header>
 
-    <!-- =====================================
-         STAGE 1: OPENING SCREEN
-         ===================================== -->
-    <section class="stage-view hero" id="stage1">
+    <!-- Opening Hero Screen -->
+    <section class="hero" id="heroBlock">
+      <!-- Stage A: Initial Greeting + Name Input -->
       <div id="heroAsk">
         <div class="eyebrow">
           <svg class="ring-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <circle cx="7" cy="7" r="5.5" stroke="#e7bd64" stroke-width="1.5" />
             <circle cx="7" cy="7" r="2" fill="#f7e6c4" />
           </svg>
-          <span>NEW YEAR 2027</span>
+          <span class="scramble" data-text="NEW YEAR 2027">NEW YEAR 2027</span>
         </div>
 
         <h1 class="hero-title">
-          <span class="line">Naye Saal Ka</span>
-          <span class="line gold-highlight">Ek Khaas Tohfa</span>
+          <span class="line scramble" data-delay="0" data-text="Naye Saal Ka">Naye Saal Ka</span>
+          <span class="line scramble" data-delay="270" data-text="Ek Khaas Tohfa">Ek Khaas Tohfa</span>
         </h1>
 
-        <p class="hero-desc">
+        <p class="hero-desc" id="heroDesc">
           Duniya mein bahut log hain, par 2027 ka yeh chhota sa tohfa sirf unke liye hai jo mere liye sach mein maayne rakhte hain.
         </p>
 
-        <div class="hero-actions">
+        <div class="hero-actions" id="heroActions">
           <div class="name-input-wrap">
             <input
               type="text"
@@ -91,13 +86,13 @@
         </div>
       </div>
 
-      <!-- 2-Second VIP Check -->
+      <!-- Stage B: 2-Second VIP Heart Check -->
       <div id="heroChecking" class="hero-checking hidden">
         <div class="pulse-ring"></div>
         <p id="checkingLabel" class="checking-label">Searching my heart...</p>
       </div>
 
-      <!-- Personalized Welcome -->
+      <!-- Stage C: Personalized Welcome Revealed -->
       <div id="heroWelcome" class="hero-welcome hidden">
         <div class="eyebrow">
           <svg class="ring-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true">
@@ -112,8 +107,8 @@
           <span class="line gold-highlight" id="welcomeVisitorName">Dost</span>
         </h1>
 
-        <p class="hero-desc">
-          Shayad main roz jatata nahi hoon, par sach yeh hai ki tumhari maujoodgi meri zindagi ko thoda aur khoobsurat banati hai. Is naye saal 2027 ki pehli roshni tumhare naam.
+        <p class="hero-desc visible" id="welcomePersonalMsg">
+          Shayad main roz jatata nahi hoon, par sach yeh hai ki tumhari maujoodgi meri zindagi ko thoda aur khoobsurat banati hai. Is naye saal 2027 mein kadam rakhne se pehle, bas yeh ehsaas dilana tha ki tum mere liye kitne khaas ho.
         </p>
 
         <div id="secretVipBox" class="secret-vip hidden">
@@ -121,189 +116,9 @@
           <p id="secretVipText"></p>
         </div>
 
-        <div class="btn-row">
-          <button type="button" class="btn-white" id="toStage2Btn">
-            <span class="btn-label">AAGE BADHO</span>
-            <span class="plus-disc">→</span>
-          </button>
+        <div class="welcome-footer">
           <span class="sender-sign">— Dil se, <strong id="senderNameText"></strong></span>
-        </div>
-      </div>
-    </section>
-
-    <!-- =====================================
-         STAGE 2: 3D RING HUD (TOP PROMPT + BOTTOM CAPTION)
-         ===================================== -->
-    <div id="ringHud" class="ring-hud hidden">
-      <div class="ring-top-hint">
-        <span class="eyebrow" style="margin-bottom:4px;">
-          <svg class="ring-icon" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="#e7bd64" stroke-width="1.5"/><circle cx="7" cy="7" r="2" fill="#f7e6c4"/></svg>
-          <span>2026 DIL KA HAAL</span>
-        </span>
-        <p id="ringPromptText">Ungli se ring ghuma kar chuno — 2026 kaisa raha, aur card par tap karo ✨</p>
-      </div>
-
-      <div class="ring-caption" id="ringCaption">
-        <span class="cap-count" id="ringCount">01 / 05</span>
-        <span class="cap-title" id="ringTitle">DIL TOOTA</span>
-      </div>
-    </div>
-
-    <!-- =====================================
-         STAGE 3: OPENED CARD DETAILS (RIGHT SIDE DESKTOP / BOTTOM MOBILE)
-         ===================================== -->
-    <section class="stage-view project-panel hidden" id="stage3">
-      <div class="project-scroll">
-        <div class="eyebrow">
-          <svg class="ring-icon" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="#e7bd64" stroke-width="1.5"/><circle cx="7" cy="7" r="2" fill="#f7e6c4"/></svg>
-          <span id="stage3Eyebrow">2026 REFLECTION</span>
-        </div>
-
-        <h2 class="project-title" id="stage3Title">Dil Toota / Dard-e-Dil</h2>
-
-        <!-- Reel Player (Compact Landscape/Portrait friendly) -->
-        <div class="reel-box">
-          <video id="reelVideo" playsinline controls class="hidden"></video>
-          <div id="reelFallback" class="reel-fallback">
-            <div class="reel-orb"></div>
-            <span class="reel-badge">2027 SPECIAL REEL</span>
-            <p id="reelFallbackText">Ek pyaara sa paigham tumhare liye...</p>
-          </div>
-        </div>
-
-        <!-- ONLY SHERS IN URDU SCRIPT -->
-        <div class="sher-card">
-          <p class="urdu-sher" id="shayariCouplet1" dir="rtl"></p>
-          <span class="sher-poet" id="shayariPoet1"></span>
-        </div>
-
-        <div class="sher-card secondary">
-          <p class="urdu-sher" id="shayariCouplet2" dir="rtl"></p>
-          <span class="sher-poet" id="shayariPoet2"></span>
-        </div>
-
-        <!-- Hinglish Message -->
-        <p class="heart-msg" id="hopeOrJoyMsg"></p>
-
-        <!-- Release Burden / Save Memory -->
-        <div class="release-box">
-          <label id="releaseLabel" for="burdenInput">
-            2026 ki koi tension ya bojh yahan likho aur hawaon mein chhod do:
-          </label>
-          <div class="release-row">
-            <input type="text" id="burdenInput" placeholder="Dil ki baat yahan likho..." maxlength="90" />
-            <button type="button" class="btn-gold-sm" id="releaseBurdenBtn">Chhod Do ✨</button>
-          </div>
-          <p id="releaseConfirm" class="release-confirm hidden"></p>
-        </div>
-
-        <div class="btn-row" style="margin-top: 14px;">
-          <button type="button" class="btn-white" id="toStage4Btn">
-            <span class="btn-label">2027 DASHBOARD KHOLO</span>
-            <span class="plus-disc">→</span>
-          </button>
-          <button type="button" class="btn-dark" id="backToRingBtn">
-            ← CARDS PAR WAPAS
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- =====================================
-         STAGE 4: GOLDEN IRIS + 3D DASHBOARD
-         ===================================== -->
-    <section class="stage-view dashboard-wrap hidden" id="stage4">
-      <div class="dashboard-card" id="dashboardCard">
-        <aside class="dash-sidebar">
-          <div class="dash-user">
-            <span class="dash-badge">2027 MEHFIL</span>
-            <h3 id="dashVisitorName">Dost</h3>
-            <small id="dashMoodBadge">New Start</small>
-          </div>
-          <nav class="dash-nav" id="dashTabs">
-            <button type="button" class="dash-tab active" data-tab="fortune">2027 Fortune</button>
-            <button type="button" class="dash-tab" data-tab="game">Charagh Game</button>
-            <button type="button" class="dash-tab" data-tab="lantern">Sky Wish</button>
-            <button type="button" class="dash-tab" data-tab="gift">Save & Reply</button>
-          </nav>
-        </aside>
-
-        <div class="dash-main">
-          <div class="kpi-row">
-            <div class="kpi-box"><span class="kpi-label">HOPE</span><strong class="kpi-val">100%</strong></div>
-            <div class="kpi-box"><span class="kpi-label">YEAR</span><strong class="kpi-val">2027</strong></div>
-            <div class="kpi-box"><span class="kpi-label">STATUS</span><strong class="kpi-val">VIP</strong></div>
-          </div>
-
-          <!-- TAB 1: FORTUNE -->
-          <div class="dash-pane" id="pane-fortune">
-            <h2 class="dash-heading">2027 Kismat Ka Card ✨</h2>
-            <p class="dash-sub">Button dabao aur dekho naya saal tumhare liye kya khushkhabri la raha hai:</p>
-            <div class="fortune-box" id="fortuneResult">
-              <p>Apna 2027 prediction dekhne ke liye button dabao...</p>
-            </div>
-            <button type="button" class="btn-white" id="drawFortuneBtn">
-              <span class="btn-label">FORTUNE NIKALO</span>
-              <span class="plus-disc">★</span>
-            </button>
-          </div>
-
-          <!-- TAB 2: MINI GAME -->
-          <div class="dash-pane hidden" id="pane-game">
-            <div class="game-header">
-              <div>
-                <h2 class="dash-heading">Catch The Golden Light 🪔</h2>
-                <p class="dash-sub">20 sec mein golden diya/stars (✨) pakdo aur dark clouds (🌑) se bacho!</p>
-              </div>
-              <div class="game-stats">
-                <span>Time: <strong id="gameTimer">20</strong>s</span>
-                <span>Score: <strong id="gameScore">0</strong></span>
-              </div>
-            </div>
-            <div class="game-arena" id="gameArena">
-              <div class="game-overlay" id="gameOverlay">
-                <p id="gameResultText">Khelne ke liye ready ho?</p>
-                <button type="button" class="btn-white" id="startGameBtn">
-                  <span class="btn-label">START GAME</span>
-                  <span class="plus-disc">▶</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- TAB 3: SKY LANTERN -->
-          <div class="dash-pane hidden" id="pane-lantern">
-            <h2 class="dash-heading">2027 Sky Lantern Wish 🏮</h2>
-            <p class="dash-sub">Naye saal ki apni ek wish likho aur golden sky mein uda do:</p>
-            <div class="lantern-sky" id="lanternSky"></div>
-            <div class="release-row">
-              <input type="text" id="wishInput" placeholder="Jaise: 2027 mein sukoon aur kamyabi mile..." maxlength="100" />
-              <button type="button" class="btn-gold-sm" id="sendLanternBtn">Uda Do ✨</button>
-            </div>
-          </div>
-
-          <!-- TAB 4: SAVE & REPLY -->
-          <div class="dash-pane hidden" id="pane-gift">
-            <h2 class="dash-heading">Tumhara 2027 Yaadgaar Card 💌</h2>
-            <p class="dash-sub">Ise image ke roop mein download karo ya seedha WhatsApp par apna jawab bhejo:</p>
-
-            <div class="final-summary-card">
-              <span class="sum-badge">2027 · SPECIAL GIFT</span>
-              <h3 id="sumName">Dost</h3>
-              <p id="sumSher" class="urdu-sher small-sher" dir="rtl"></p>
-              <span class="sum-sender" id="sumSender"></span>
-            </div>
-
-            <div class="btn-row">
-              <button type="button" class="btn-white" id="downloadCardBtn">
-                <span class="btn-label">CARD DOWNLOAD KARO</span>
-                <span class="plus-disc">↓</span>
-              </button>
-              <button type="button" class="btn-dark" id="whatsappReplyBtn">
-                WHATSAPP REPLY BHEJO 💬
-              </button>
-            </div>
-          </div>
+          <span class="next-badge">✨ Agla Safar (2026 Check-in & Reels) jald judega</span>
         </div>
       </div>
     </section>
@@ -311,7 +126,6 @@
 
   <script src="js/config.js"></script>
   <script src="js/fibres.js"></script>
-  <script src="js/ring.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/intro.js"></script>
 </body>
 </html>
