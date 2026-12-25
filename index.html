@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 Special Surprise ✨</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Background Stars & Fireworks Canvas -->
+  <canvas id="magicCanvas"></canvas>
+
+  <main class="container">
+    <!-- POINT 1: ENTRY & VIP WELCOME SECTION -->
+    <section id="entry-section" class="card active">
+      <!-- Stage 1: Naam Puchne Wala Card -->
+      <div id="ask-stage">
+        <div class="seal-icon">💌</div>
+        <div class="tag">✨ 2027 VIP Invitation ✨</div>
+        <p class="intro-quote">
+          "Duniya mein bahut log hain, par 2027 ka yeh chhota sa tohfa sirf unke liye hai jo mere liye sach mein maayne rakhte hain..."
+        </p>
+        <div class="input-group">
+          <input
+            type="text"
+            id="visitorNameInput"
+            placeholder="Apna pyaara sa naam likho..."
+            autocomplete="off"
+          />
+          <button id="unlockBtn" onclick="startVipCheck()">
+            Mera Surprise Kholo 💛
+          </button>
+        </div>
+      </div>
+
+      <!-- Stage 2: 2-Second VIP Check Drama -->
+      <div id="check-stage" class="hidden">
+        <div class="loader-ring"></div>
+        <p id="checkText" class="check-text">Searching my heart...</p>
+      </div>
+
+      <!-- Stage 3: Welcome Screen -->
+      <div id="welcome-stage" class="hidden">
+        <div class="vip-badge">🌟 Confirmed: Bahut Khaas Ho Tum 🌟</div>
+        <h1 class="welcome-title">
+          Khush Aamdeed, <span id="welcomeName" class="gold-text"></span> ✨
+        </h1>
+        <p class="welcome-msg">
+          Shayad main roz jatata nahi hoon, par sach yeh hai ki tumhari maujoodgi meri zindagi ko thoda aur khoobsurat banati hai. Is naye saal <strong>2027</strong> mein kadam rakhne se pehle, main bas tumhe yeh ehsaas dilana chahta tha ki tum mere liye kitne khaas ho.
+        </p>
+
+        <!-- Sirf Secret VIP List walon ke liye extra line -->
+        <div id="secretNoteBox" class="secret-box hidden">
+          <span class="secret-label">💫 Ek Khaas Baat Sirf Tumhare Liye:</span>
+          <p id="secretNoteText"></p>
+        </div>
+
+        <div class="sender-sign">
+          — Dil se, <span id="senderNameDisplay"></span> ❤️
+        </div>
+
+        <!-- Yahan aage Point #2 ka button judega -->
+        <div id="next-step-area" class="next-teaser">
+          ✨ Aage ka safar (Emotional Zone & Games) jald judega...
+        </div>
+      </div>
+    </section>
+
+    <!-- Aage ke points (Point 2, Point 3) yahin niche add honge -->
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/entry.js"></script>
+</body>
+</html>
