@@ -4,12 +4,17 @@
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "high-performance" });
   if (!gl) return;
 
+  const anisoExt = gl.getExtension("EXT_texture_filter_anisotropic") ||
+                   gl.getExtension("MOZ_EXT_texture_filter_anisotropic") ||
+                   gl.getExtension("WEBKIT_EXT_texture_filter_anisotropic");
+  const maxAniso = anisoExt ? Math.min(8, gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 0;
+
   const MOOD_DEFS = [
-    { id: "heartbreak", num: "01", title: "DEAR ZINDAGI", sub: "2026 · Ek Khamosh Khat", c1: "#3a1b2e", c2: "#160a14", border: true, style: "rain" },
-    { id: "debt",       num: "02", title: "WEIGHT",       sub: "Karz, Struggle & Patience", c1: "#23253a", c2: "#0e101c", border: false, style: "lines" },
-    { id: "mixed",      num: "03", title: "EQUINOX",      sub: "Dhoop & Chhaon", c1: "#332519", c2: "#17100a", border: false, style: "split" },
-    { id: "love",       num: "04", title: "DEVOTION",     sub: "Naye Rishte & Sukoon", c1: "#4a192c", c2: "#1c0911", border: true, style: "eclipse" },
-    { id: "blessing",   num: "05", title: "GRACE",        sub: "Barkat, Asani & Shukar", c1: "#3f2e12", c2: "#181105", border: false, style: "horizon" }
+    { id: "heartbreak", num: "01", title: "DEAR ZINDAGI", sub: "2026 · Ek Khamosh Khat", c1: "#8f4a32", c2: "#1c0e18", border: true, style: "sunset", img: "images/plate1.jpg" },
+    { id: "debt",       num: "02", title: "WEIGHT",       sub: "Karz, Struggle & Patience", c1: "#23253a", c2: "#0e101c", border: false, style: "lines", img: "" },
+    { id: "mixed",      num: "03", title: "EQUINOX",      sub: "Dhoop & Chhaon", c1: "#332519", c2: "#17100a", border: false, style: "split", img: "" },
+    { id: "love",       num: "04", title: "DEVOTION",     sub: "Naye Rishte & Sukoon", c1: "#4a192c", c2: "#1c0911", border: true, style: "eclipse", img: "" },
+    { id: "blessing",   num: "05", title: "GRACE",        sub: "Barkat, Asani & Shukar", c1: "#3f2e12", c2: "#181105", border: false, style: "horizon", img: "" }
   ];
 
   const PRINTS = [];
@@ -17,96 +22,151 @@
     const m = MOOD_DEFS[i % 5];
     PRINTS.push({
       index: i, ...m,
-      baseW: [228, 250, 232, 246, 256][i % 5],
-      baseH: [348, 378, 344, 370, 380][i % 5],
-      gap: 54,
+      baseW: [248, 250, 236, 246, 256][i % 5],
+      baseH: [368, 376, 350, 368, 378][i % 5],
+      gap: 64,
       sway: 0, swayV: 0, flare: 0, flareV: 0, roll: 0,
       scale: 1, focus: 1,
       texture: null
     });
   }
 
-  function createGalleryPrint(p) {
+  function uploadTexture(tex, sourceCanvas) {
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sourceCanvas);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    if (anisoExt && maxAniso > 1) {
+      gl.texParameterf(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+    }
+  }
+
+  function paintPrintCanvas(p, loadedImg) {
+    // Ultra-HD 1024 x 1536 canvas
+    const W = 1024, H = 1536;
     const c = document.createElement("canvas");
-    c.width = 512; c.height = 768;
+    c.width = W; c.height = H;
     const ctx = c.getContext("2d");
 
     if (p.border) {
       ctx.fillStyle = "#f5f2f6";
-      ctx.fillRect(0, 0, 512, 768);
+      ctx.fillRect(0, 0, W, H);
     }
-    const pad = p.border ? 32 : 0;
-    const pw = 512 - pad * 2;
-    const ph = p.border ? 768 - pad * 2.55 : 768;
-
-    const g = ctx.createLinearGradient(0, pad, 0, pad + ph);
-    g.addColorStop(0, p.c1);
-    g.addColorStop(1, p.c2);
-    ctx.fillStyle = g;
-    ctx.fillRect(pad, pad, pw, ph);
+    const pad = p.border ? 58 : 0;
+    const pw = W - pad * 2;
+    const ph = p.border ? H - pad * 2.5 : H;
 
     ctx.save();
     ctx.beginPath();
     ctx.rect(pad, pad, pw, ph);
     ctx.clip();
 
-    ctx.strokeStyle = "rgba(247, 230, 196, 0.35)";
-    ctx.fillStyle = "rgba(231, 189, 100, 0.22)";
-    if (p.style === "rain") {
-      for (let i = 0; i < 42; i++) {
-        const x = pad + ((i * 37) % pw);
-        const y = pad + ((i * 83) % ph);
-        ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 10, y + 75); ctx.stroke();
-      }
-    } else if (p.style === "lines") {
-      for (let i = 0; i < 16; i++) {
-        ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(pad, pad + 180 + i * 24); ctx.lineTo(pad + pw, pad + 210 + i * 24); ctx.stroke();
-      }
-    } else if (p.style === "split") {
-      ctx.fillStyle = "rgba(247, 230, 196, 0.14)";
-      ctx.fillRect(pad, pad, pw * 0.5, ph);
-      ctx.beginPath(); ctx.arc(256, 340, 96, 0, Math.PI * 2); ctx.stroke();
-    } else if (p.style === "eclipse") {
-      const rg = ctx.createRadialGradient(256, 320, 40, 256, 320, 180);
-      rg.addColorStop(0, "rgba(247, 230, 196, 0.55)");
-      rg.addColorStop(1, "rgba(231, 189, 100, 0)");
-      ctx.fillStyle = rg; ctx.fillRect(pad, pad, pw, ph);
-      ctx.fillStyle = p.c2; ctx.beginPath(); ctx.arc(256, 320, 74, 0, Math.PI * 2); ctx.fill();
+    if (loadedImg) {
+      // Cover-crop Ultra-HD photo cleanly without stretching
+      const scale = Math.max(pw / loadedImg.width, ph / loadedImg.height);
+      const dw = loadedImg.width * scale;
+      const dh = loadedImg.height * scale;
+      const dx = pad + (pw - dw) * 0.5;
+      const dy = pad + (ph - dh) * 0.5;
+      ctx.drawImage(loadedImg, dx, dy, dw, dh);
+
+      // Subtle warm editorial bottom vignette so DEAR ZINDAGI stays ultra crisp
+      const vig = ctx.createLinearGradient(0, pad + ph * 0.48, 0, pad + ph);
+      vig.addColorStop(0, "rgba(18, 8, 16, 0)");
+      vig.addColorStop(1, "rgba(18, 8, 16, 0.82)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(pad, pad, pw, ph);
     } else {
-      const rg = ctx.createRadialGradient(256, 460, 10, 256, 460, 260);
-      rg.addColorStop(0, "rgba(247, 230, 196, 0.7)");
-      rg.addColorStop(1, "rgba(231, 189, 100, 0)");
-      ctx.fillStyle = rg; ctx.fillRect(pad, pad, pw, ph);
-      ctx.beginPath(); ctx.moveTo(pad, 460); ctx.lineTo(pad + pw, 460); ctx.stroke();
+      const g = ctx.createLinearGradient(0, pad, 0, pad + ph);
+      g.addColorStop(0, p.c1);
+      g.addColorStop(1, p.c2);
+      ctx.fillStyle = g;
+      ctx.fillRect(pad, pad, pw, ph);
+
+      ctx.strokeStyle = "rgba(247, 230, 196, 0.35)";
+      if (p.style === "sunset") {
+        // Warm golden sunset lake fallback before images/plate1.jpg loads
+        const sky = ctx.createLinearGradient(0, pad, 0, pad + ph * 0.68);
+        sky.addColorStop(0, "#7c4b52");
+        sky.addColorStop(0.55, "#e08e45");
+        sky.addColorStop(1, "#ffdf8e");
+        ctx.fillStyle = sky;
+        ctx.fillRect(pad, pad, pw, ph * 0.68);
+
+        const sun = ctx.createRadialGradient(pad + pw * 0.35, pad + ph * 0.56, 15, pad + pw * 0.35, pad + ph * 0.56, 360);
+        sun.addColorStop(0, "#fffbe8");
+        sun.addColorStop(0.35, "rgba(255, 214, 120, 0.7)");
+        sun.addColorStop(1, "rgba(255, 160, 70, 0)");
+        ctx.fillStyle = sun;
+        ctx.fillRect(pad, pad, pw, ph);
+
+        const water = ctx.createLinearGradient(0, pad + ph * 0.65, 0, pad + ph);
+        water.addColorStop(0, "#e6b87d");
+        water.addColorStop(0.4, "#4b3035");
+        water.addColorStop(1, "#160a14");
+        ctx.fillStyle = water;
+        ctx.fillRect(pad, pad + ph * 0.65, pw, ph * 0.35);
+      } else if (p.style === "lines") {
+        for (let i = 0; i < 18; i++) {
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(pad, pad + 340 + i * 48); ctx.lineTo(pad + pw, pad + 400 + i * 48); ctx.stroke();
+        }
+      } else if (p.style === "split") {
+        ctx.fillStyle = "rgba(247, 230, 196, 0.14)";
+        ctx.fillRect(pad, pad, pw * 0.5, ph);
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(W * 0.5, H * 0.45, 190, 0, Math.PI * 2); ctx.stroke();
+      } else if (p.style === "eclipse") {
+        const rg = ctx.createRadialGradient(W * 0.5, H * 0.42, 80, W * 0.5, H * 0.42, 360);
+        rg.addColorStop(0, "rgba(247, 230, 196, 0.58)");
+        rg.addColorStop(1, "rgba(231, 189, 100, 0)");
+        ctx.fillStyle = rg; ctx.fillRect(pad, pad, pw, ph);
+        ctx.fillStyle = p.c2; ctx.beginPath(); ctx.arc(W * 0.5, H * 0.42, 148, 0, Math.PI * 2); ctx.fill();
+      } else {
+        const rg = ctx.createRadialGradient(W * 0.5, H * 0.6, 20, W * 0.5, H * 0.6, 520);
+        rg.addColorStop(0, "rgba(247, 230, 196, 0.72)");
+        rg.addColorStop(1, "rgba(231, 189, 100, 0)");
+        ctx.fillStyle = rg; ctx.fillRect(pad, pad, pw, ph);
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(pad, H * 0.6); ctx.lineTo(pad + pw, H * 0.6); ctx.stroke();
+      }
     }
 
-    ctx.fillStyle = "rgba(247, 230, 196, 0.75)";
-    ctx.font = "600 18px Geist, sans-serif";
+    // Ultra-HD Editorial Typography
     ctx.textAlign = "center";
-    ctx.fillText(`PLATE ${p.num}`, 256, pad + 64);
+    ctx.fillStyle = "rgba(255, 245, 228, 0.9)";
+    ctx.font = "600 34px Geist, sans-serif";
+    ctx.fillText(`PLATE ${p.num}`, W * 0.5, pad + 115);
 
-    ctx.fillStyle = "#f7e6c4";
-    ctx.font = "700 34px Geist, sans-serif";
-    ctx.fillText(p.title, 256, pad + ph - 96);
+    ctx.fillStyle = "#fff8eb";
+    ctx.font = "700 66px Geist, sans-serif";
+    ctx.fillText(p.title, W * 0.5, pad + ph - 165);
 
-    ctx.fillStyle = "rgba(245, 244, 247, 0.76)";
-    ctx.font = "500 17px Geist, sans-serif";
-    ctx.fillText(p.sub.toUpperCase(), 256, pad + ph - 56);
+    ctx.fillStyle = "rgba(247, 230, 196, 0.85)";
+    ctx.font = "500 32px Geist, sans-serif";
+    ctx.fillText(p.sub.toUpperCase(), W * 0.5, pad + ph - 98);
     ctx.restore();
 
+    return c;
+  }
+
+  function initPrintTexture(p) {
     const tex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    uploadTexture(tex, paintPrintCanvas(p, null));
+
+    if (p.img) {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => uploadTexture(tex, paintPrintCanvas(p, img));
+      img.src = p.img;
+    }
     return tex;
   }
-  PRINTS.forEach((p) => { p.texture = createGalleryPrint(p); });
+
+  PRINTS.forEach((p) => { p.texture = initPrintTexture(p); });
 
   function compile(t, s) {
     const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh);
@@ -258,13 +318,14 @@
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.max(1, Math.floor(W * dpr));
     canvas.height = Math.max(1, Math.floor(H * dpr));
+    // Larger scale so cards appear bold & grand on both phone and desktop
     S = (W / H <= 1.05)
-      ? Math.min(0.46 * H / 504, W / 430)
-      : Math.min(W / 1180, Math.min(0.56 * H, Math.max(560, 0.315 * W)) / 504);
-    H0 = 504 * S; U = Math.max(S, 0.68);
+      ? Math.min(0.60 * H / 504, W / 320)
+      : Math.min(W / 1080, Math.min(0.62 * H, Math.max(580, 0.34 * W)) / 504);
+    H0 = 504 * S; U = Math.max(S, 0.72);
     let total = 0;
     PRINTS.forEach((p) => { p.w = p.baseW * S; p.h = p.baseH * S; p.gapPx = p.gap * S; p.railPos = total + p.w * 0.5; total += p.w + p.gapPx; });
-    CIRC = Math.max(total, 2 * Math.PI * 420 * S);
+    CIRC = Math.max(total, 2 * Math.PI * 440 * S);
     R = CIRC / (2 * Math.PI);
   }
   window.addEventListener("resize", updateMetrics);
@@ -276,11 +337,10 @@
     return PRINTS[i0].railPos + d * (wr - i0);
   }
 
-  // Starts resting on Plate 01 (DEAR ZINDAGI)
+  // Ring fixed level (no pitch tilt); starts on Plate 01 (DEAR ZINDAGI)
   let ringTarget = 0, ringGoal = 0, ringPos = 0, ringVel = 0;
-  let pitchTarget = 0, pitchGoal = 0, pitch = 0, pitchVel = 0;
   let openP = 0, openTarget = 0, openedIndex = -1;
-  let isDragging = false, dragMoved = false, startX = 0, startY = 0, startPos = 0, startPitch = 0, dragVel = 0;
+  let isDragging = false, dragMoved = false, startX = 0, startY = 0, startPos = 0, dragVel = 0;
   let wheelIdle = null, prevPx = posToPixels(0), prevVelPx = 0, lastVp = null, lastCurv = 0;
   let darkVal = 1, darkTarget = 1;
 
@@ -295,20 +355,20 @@
   canvas.addEventListener("pointerdown", (e) => {
     if (canvas.classList.contains("hidden")) return;
     isDragging = true; dragMoved = false; startX = e.clientX; startY = e.clientY;
-    startPos = ringTarget; startPitch = pitchTarget; dragVel = 0;
+    startPos = ringTarget; dragVel = 0;
     canvas.setPointerCapture(e.pointerId);
   });
 
   canvas.addEventListener("pointermove", (e) => {
     if (!isDragging) return;
     const dx = e.clientX - startX, dy = e.clientY - startY;
-    if (Math.hypot(dx, dy) > 6) { dragMoved = true; canvas.classList.add("is-dragging"); }
+    // Generous 18px tap tolerance so mobile taps always open reliably
+    if (Math.hypot(dx, dy) > 18) { dragMoved = true; canvas.classList.add("is-dragging"); }
     if (!dragMoved || openedIndex >= 0) return;
     const stepPx = (PRINTS[0].w + PRINTS[0].gapPx) || 260;
     const nt = startPos - dx / stepPx;
     dragVel = (nt - ringTarget) * 30;
     ringTarget = ringGoal = nt;
-    pitchTarget = Math.max(-0.9, Math.min(1.42, startPitch + dy * 0.0049));
   });
 
   canvas.addEventListener("pointerup", (e) => {
@@ -337,14 +397,16 @@
     }
     if (e.key === "ArrowRight") ringTarget = Math.round(ringTarget) + 1;
     if (e.key === "ArrowLeft") ringTarget = Math.round(ringTarget) - 1;
-    if (e.key === "ArrowUp") pitchTarget = Math.min(1.42, pitchTarget + 0.21);
-    if (e.key === "ArrowDown") pitchTarget = Math.max(-0.9, pitchTarget - 0.21);
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      const frontIdx = ((Math.round(ringPos) % PRINTS.length) + PRINTS.length) % PRINTS.length;
-      openCard(frontIdx);
+      openFrontCard();
     }
   });
+
+  function openFrontCard() {
+    const frontIdx = ((Math.round(ringPos) % PRINTS.length) + PRINTS.length) % PRINTS.length;
+    openCard(frontIdx);
+  }
 
   function handleTap(cx, cy) {
     if (openedIndex >= 0 || !lastVp) return;
@@ -352,14 +414,14 @@
     const curPx = posToPixels(ringPos);
     PRINTS.forEach((p, idx) => {
       let off = p.railPos - curPx; while (off > CIRC / 2) off -= CIRC; while (off < -CIRC / 2) off += CIRC;
-      const a = off * lastCurv; if (Math.cos(a) < 0.25) return;
+      const a = off * lastCurv; if (Math.cos(a) < 0.2) return;
       const sw = p.w * p.scale, sh = p.h * p.scale;
       const c0 = [Math.sin(a) / lastCurv, 0, R - 2 * Math.sin(a / 2) ** 2 / lastCurv];
       const t = [Math.cos(a), 0, -Math.sin(a)];
       const tl = project(lastVp, [c0[0] - t[0] * sw * 0.5, 0, c0[2] - t[2] * sw * 0.5]);
       const br = project(lastVp, [c0[0] + t[0] * sw * 0.5, -sh, c0[2] + t[2] * sw * 0.5]);
-      if (cx >= Math.min(tl[0], br[0]) - 10 && cx <= Math.max(tl[0], br[0]) + 10 &&
-          cy >= Math.min(tl[1], br[1]) - 10 && cy <= Math.max(tl[1], br[1]) + 10 && tl[2] < bestD) {
+      if (cx >= Math.min(tl[0], br[0]) - 20 && cx <= Math.max(tl[0], br[0]) + 20 &&
+          cy >= Math.min(tl[1], br[1]) - 20 && cy <= Math.max(tl[1], br[1]) + 20 && tl[2] < bestD) {
         bestD = tl[2]; best = idx;
       }
     });
@@ -369,18 +431,20 @@
   function openCard(idx) {
     openedIndex = idx;
     ringTarget = ringPos + wrapDelta(ringPos, idx);
-    pitchTarget = 0; openTarget = 1;
+    openTarget = 1;
     if (window.onRingCardOpened) window.onRingCardOpened(PRINTS[idx]);
   }
   function closeCard() {
-    openedIndex = -1; openTarget = 0; pitchTarget = 0;
+    openedIndex = -1; openTarget = 0;
     if (window.onRingCardClosed) window.onRingCardClosed();
   }
 
-  window.ringApi = { resetFrontView: () => { pitchTarget = 0; }, closeCard, resetMetrics: updateMetrics };
+  window.ringApi = { openFrontCard, closeCard, resetMetrics: updateMetrics };
 
   let lastTime = performance.now();
-  const countEl = document.getElementById("ringCount"), titleEl = document.getElementById("ringTitle");
+  const countEl = document.getElementById("ringCount");
+  const titleEl = document.getElementById("ringTitle");
+  const openBtnText = document.getElementById("openBtnText");
 
   function frame(now) {
     requestAnimationFrame(frame);
@@ -396,10 +460,6 @@
       const k = isDragging ? 140 : 30, wR = Math.sqrt(k);
       ringVel += (k * (ringGoal - ringPos) - 2 * wR * ringVel) * dt;
       ringPos += ringVel * dt;
-
-      pitchGoal += (pitchTarget - pitchGoal) * (1 - Math.exp(-5 * dt));
-      pitchVel += (25 * (pitchGoal - pitch) - 10 * pitchVel) * dt;
-      pitch += pitchVel * dt;
 
       openP += (openTarget - openP) * (1 - Math.exp(-(openTarget > 0.5 ? 2.4 : 2.1) * dt));
 
@@ -422,24 +482,23 @@
     const frontIdx = ((Math.round(ringPos) % PRINTS.length) + PRINTS.length) % PRINTS.length;
     if (countEl) countEl.textContent = `0${(frontIdx % 5) + 1} / 05`;
     if (titleEl) titleEl.textContent = PRINTS[frontIdx].title;
+    if (openBtnText) openBtnText.textContent = `OPEN ${PRINTS[frontIdx].title}`;
 
+    // Fixed level camera in one steady place
     const flat = openP * openP, curvature = (1 - flat) / R; lastCurv = curvature;
-    const effPitch = pitch * (1 - openP), steep = 1 - Math.cos(effPitch), fov = Math.PI / 6;
+    const fov = Math.PI / 6;
     const D = (H / 2) / Math.tan(fov / 2), op = openedIndex >= 0 ? PRINTS[openedIndex] : PRINTS[frontIdx];
     const isNarrow = W <= 820 || W / H <= 1.05;
-    const tZoom = isNarrow ? Math.min((0.30 * H) / op.h, (0.76 * W) / op.w) : Math.max(1, Math.min((0.68 * H) / op.h, (0.40 * W) / op.w));
+    const tZoom = isNarrow ? Math.min((0.26 * H) / op.h, (0.72 * W) / op.w) : Math.max(1, Math.min((0.68 * H) / op.h, (0.38 * W) / op.w));
     const zoom = 1 + (tZoom - 1) * openP;
-    const baseLift = -H0 * (0.546 - 0.322 * steep);
-    const openTop = isNarrow ? 70 : (H / 2 - zoom * (op.h * 0.5 + 8 * U));
+    const baseLift = -H0 * 0.56;
+    const openTop = isNarrow ? 68 : (H / 2 - zoom * (op.h * 0.5 + 8 * U));
     const lift = baseLift + (((openTop - H / 2) / zoom) - baseLift) * openP;
     const pan = (isNarrow ? 0 : (W / 2 - 0.25 * W) / zoom) * openP;
+    const dist = (R + D) + ((R + D / zoom) - (R + D)) * openP;
 
-    let baseDist = Math.max(R + D, (2 * R * Math.abs(Math.sin(effPitch)) + H0 * Math.cos(effPitch)) / (0.92 * 2 * Math.tan(fov / 2)));
-    if (W < H) baseDist = Math.max(baseDist, (2 * R * Math.abs(Math.sin(effPitch))) / (0.92 * 2 * Math.tan(fov / 2) * (W / H)));
-    const dist = baseDist + ((R + D / zoom) - baseDist) * openP;
-
-    const eye = [pan, lift + Math.sin(effPitch) * dist, Math.cos(effPitch) * dist];
-    const vp = mulMat4(perspective(fov, W / H, 20, 16000, (2 * 0.0714 * H0 * (1 - steep) * (1 - openP)) / H), lookAt(eye, [pan, lift, 0]));
+    const eye = [pan, lift, dist];
+    const vp = mulMat4(perspective(fov, W / H, 20, 16000, (2 * 0.055 * H0 * (1 - openP)) / H), lookAt(eye, [pan, lift, 0]));
     lastVp = vp;
 
     const bgR = 0.973 + (0.075 - 0.973) * darkVal;
@@ -465,10 +524,10 @@
       if (p.roll >= 0.992) return;
       let off = p.railPos - curPx; while (off > CIRC / 2) off -= CIRC; while (off < -CIRC / 2) off += CIRC;
 
-      // Front card grows larger (1.16x), others stay smaller (0.74x)
+      // Front card grows large (1.24x), side/back cards stay smaller (0.68x)
       const angle = off * curvature;
       const frontness = Math.pow(Math.max(0, Math.cos(angle)), 5.0);
-      const ringScale = 0.74 + 0.42 * frontness;
+      const ringScale = 0.68 + 0.56 * frontness;
       p.scale = ringScale + (1.0 - ringScale) * openP;
       p.focus = (0.72 + 0.28 * frontness) + (1.0 - (0.72 + 0.28 * frontness)) * openP;
 
