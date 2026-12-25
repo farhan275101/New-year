@@ -3,73 +3,129 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027 Special Surprise ✨</title>
+  <title>New Year 2027 ✨</title>
+  <!-- Geist Font (400 / 500 / 600) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <!-- Background Stars & Fireworks Canvas -->
-  <canvas id="magicCanvas"></canvas>
+  <div id="stage">
+    <canvas id="fibreCanvas"></canvas>
 
-  <main class="container">
-    <!-- POINT 1: ENTRY & VIP WELCOME SECTION -->
-    <section id="entry-section" class="card active">
-      <!-- Stage 1: Naam Puchne Wala Card -->
-      <div id="ask-stage">
-        <div class="seal-icon">💌</div>
-        <div class="tag">✨ 2027 VIP Invitation ✨</div>
-        <p class="intro-quote">
-          "Duniya mein bahut log hain, par 2027 ka yeh chhota sa tohfa sirf unke liye hai jo mere liye sach mein maayne rakhte hain..."
-        </p>
-        <div class="input-group">
-          <input
-            type="text"
-            id="visitorNameInput"
-            placeholder="Apna pyaara sa naam likho..."
-            autocomplete="off"
-          />
-          <button id="unlockBtn" onclick="startVipCheck()">
-            Mera Surprise Kholo 💛
-          </button>
+    <!-- Top Fixed Nav -->
+    <header class="nav" id="mainNav">
+      <div class="nav-brand">
+        <svg class="brand-logo" viewBox="0 0 36 28" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="goldBarGrad" x1="0" y1="0" x2="36" y2="28" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f4d898" />
+              <stop offset="100%" stop-color="#c8913f" />
+            </linearGradient>
+          </defs>
+          <path d="M5 24L13 4H18L10 24H5Z" fill="url(#goldBarGrad)" />
+          <path d="M14 24L22 4H27L19 24H14Z" fill="url(#goldBarGrad)" opacity="0.9" />
+          <path d="M23 24L31 4H35L27 24H23Z" fill="url(#goldBarGrad)" opacity="0.72" />
+        </svg>
+        <span class="brand-name">2027 · AURA</span>
+      </div>
+
+      <nav class="nav-links" aria-label="Sections">
+        <span>WELCOME</span>
+        <span>MEMORIES</span>
+        <span>HOPE</span>
+        <span>NEW YEAR</span>
+      </nav>
+
+      <div class="nav-cta">
+        <span id="navSenderPill">SPECIAL EDITION</span>
+      </div>
+    </header>
+
+    <!-- Opening Hero Screen -->
+    <section class="hero" id="heroBlock">
+      <!-- Stage A: Initial Greeting + Name Input -->
+      <div id="heroAsk">
+        <div class="eyebrow">
+          <svg class="ring-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="5.5" stroke="#e7bd64" stroke-width="1.5" />
+            <circle cx="7" cy="7" r="2" fill="#f7e6c4" />
+          </svg>
+          <span class="scramble" data-text="NEW YEAR 2027">NEW YEAR 2027</span>
         </div>
-      </div>
 
-      <!-- Stage 2: 2-Second VIP Check Drama -->
-      <div id="check-stage" class="hidden">
-        <div class="loader-ring"></div>
-        <p id="checkText" class="check-text">Searching my heart...</p>
-      </div>
-
-      <!-- Stage 3: Welcome Screen -->
-      <div id="welcome-stage" class="hidden">
-        <div class="vip-badge">🌟 Confirmed: Bahut Khaas Ho Tum 🌟</div>
-        <h1 class="welcome-title">
-          Khush Aamdeed, <span id="welcomeName" class="gold-text"></span> ✨
+        <h1 class="hero-title">
+          <span class="line scramble" data-delay="0" data-text="Naye Saal Ka">Naye Saal Ka</span>
+          <span class="line scramble" data-delay="270" data-text="Ek Khaas Tohfa">Ek Khaas Tohfa</span>
         </h1>
-        <p class="welcome-msg">
-          Shayad main roz jatata nahi hoon, par sach yeh hai ki tumhari maujoodgi meri zindagi ko thoda aur khoobsurat banati hai. Is naye saal <strong>2027</strong> mein kadam rakhne se pehle, main bas tumhe yeh ehsaas dilana chahta tha ki tum mere liye kitne khaas ho.
+
+        <p class="hero-desc" id="heroDesc">
+          Duniya mein bahut log hain, par 2027 ka yeh chhota sa tohfa sirf unke liye hai jo mere liye sach mein maayne rakhte hain.
         </p>
 
-        <!-- Sirf Secret VIP List walon ke liye extra line -->
-        <div id="secretNoteBox" class="secret-box hidden">
-          <span class="secret-label">💫 Ek Khaas Baat Sirf Tumhare Liye:</span>
-          <p id="secretNoteText"></p>
+        <div class="hero-actions" id="heroActions">
+          <div class="name-input-wrap">
+            <input
+              type="text"
+              id="visitorName"
+              placeholder="Apna pyaara sa naam likho..."
+              autocomplete="off"
+              maxlength="32"
+            />
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-white" id="openSurpriseBtn">
+              <span class="btn-label">SURPRISE KHOLO</span>
+              <span class="plus-disc">+</span>
+            </button>
+            <button type="button" class="btn-dark" id="quickSkipBtn">
+              SIRF DEKHO
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage B: 2-Second VIP Heart Check -->
+      <div id="heroChecking" class="hero-checking hidden">
+        <div class="pulse-ring"></div>
+        <p id="checkingLabel" class="checking-label">Searching my heart...</p>
+      </div>
+
+      <!-- Stage C: Personalized Welcome Revealed -->
+      <div id="heroWelcome" class="hero-welcome hidden">
+        <div class="eyebrow">
+          <svg class="ring-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="5.5" stroke="#e7bd64" stroke-width="1.5" />
+            <circle cx="7" cy="7" r="2" fill="#f7e6c4" />
+          </svg>
+          <span>CONFIRMED · BAHUT KHAAS HO TUM</span>
         </div>
 
-        <div class="sender-sign">
-          — Dil se, <span id="senderNameDisplay"></span> ❤️
+        <h1 class="hero-title">
+          <span class="line">Khush Aamdeed,</span>
+          <span class="line gold-highlight" id="welcomeVisitorName">Dost</span>
+        </h1>
+
+        <p class="hero-desc visible" id="welcomePersonalMsg">
+          Shayad main roz jatata nahi hoon, par sach yeh hai ki tumhari maujoodgi meri zindagi ko thoda aur khoobsurat banati hai. Is naye saal 2027 mein kadam rakhne se pehle, bas yeh ehsaas dilana tha ki tum mere liye kitne khaas ho.
+        </p>
+
+        <div id="secretVipBox" class="secret-vip hidden">
+          <span class="secret-tag">EK KHAAS BAAT SIRF TUMHARE LIYE</span>
+          <p id="secretVipText"></p>
         </div>
 
-        <!-- Yahan aage Point #2 ka button judega -->
-        <div id="next-step-area" class="next-teaser">
-          ✨ Aage ka safar (Emotional Zone & Games) jald judega...
+        <div class="welcome-footer">
+          <span class="sender-sign">— Dil se, <strong id="senderNameText"></strong></span>
+          <span class="next-badge">✨ Agla Safar (2026 Check-in & Reels) jald judega</span>
         </div>
       </div>
     </section>
-
-    <!-- Aage ke points (Point 2, Point 3) yahin niche add honge -->
-  </main>
+  </div>
 
   <script src="js/config.js"></script>
-  <script src="js/entry.js"></script>
+  <script src="js/fibres.js"></script>
+  <script src="js/intro.js"></script>
 </body>
 </html>
