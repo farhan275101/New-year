@@ -1,20 +1,17 @@
 const NEW_YEAR_CONFIG = {
-  // اپنا نام (اُردو میں):
-  senderName: "آپ کا مخلص دوست",
-  navPillText: "۲۰۲۷",
+  senderName: "Tumhara Apna",
+  navPillText: "2027 EDITION",
 
-  // واٹس ایپ نمبر (ملک کے کوڈ کے ساتھ، بغیر + کے، مثلاً "919876543210")
-  // اگر خالی چھوڑیں گے تو واٹس ایپ پر رابطہ چننے کا آپشن کھلے گا
+  // WhatsApp number with country code (without +), e.g. "919876543210"
   whatsappNumber: "",
 
-  // خاص لوگوں کے لیے خفیہ پیغام (نام چھوٹے حروف یا اُردو میں لکھیں)
+  // Special extra note for close friends/family (lowercase names)
   secretVipNotes: {
-    "rahul": "بھائی تمہارے بغیر یہ سال ادھورا تھا، ۲۰۲۷ میں اور بھی خوبصورت یادیں بنانی ہیں۔",
-    "راہل": "بھائی تمہارے بغیر یہ سال ادھورا تھا، ۲۰۲۷ میں اور بھی خوبصورت یادیں بنانی ہیں۔",
-    "priya": "آپ کی مسکراہٹ اور اپنائیت سب سے خاص ہے۔ دعا ہے نیا سال آپ کو ہر خوشی عطا کرے۔"
+    "rahul": "Bhai tere bina yeh saal adhura tha, 2027 mein aur bhi badi yaadein banani hain!",
+    "priya": "Tumhari muskurahat aur positivity sabse khaas hai. Hamesha aise hi khush rehna!"
   },
 
-  // اپنی Reels کے لنک یا لوکل فائل کا راستہ (videos/pain.mp4 وغیرہ) یہاں لگائیں:
+  // Apni Reels (.mp4 files inside videos/ folder or online links)
   reels: {
     heartbreak: "videos/hope.mp4",
     debt: "videos/hope.mp4",
