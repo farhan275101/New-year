@@ -1,21 +1,20 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="ur" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>New Year 2027 ✨</title>
-  <!-- Geist Font (400 / 500 / 600) -->
+  <title>نئے سال ۲۰۲۷ کا خاص تحفہ ✨</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <div id="stage">
-    <canvas id="fibreCanvas"></canvas>
+    <canvas id="fibreCanvas" dir="ltr"></canvas>
 
     <!-- Top Fixed Nav -->
-    <header class="nav" id="mainNav">
+    <header class="nav" id="mainNav" dir="ltr">
       <div class="nav-brand">
         <svg class="brand-logo" viewBox="0 0 36 28" fill="none" aria-hidden="true">
           <defs>
@@ -31,94 +30,334 @@
         <span class="brand-name">2027 · AURA</span>
       </div>
 
-      <nav class="nav-links" aria-label="Sections">
-        <span>WELCOME</span>
-        <span>MEMORIES</span>
-        <span>HOPE</span>
-        <span>NEW YEAR</span>
+      <nav class="nav-links" aria-label="Stages">
+        <span data-step="1" class="is-active">دستک</span>
+        <span data-step="2">حالِ دل</span>
+        <span data-step="3">پیغام</span>
+        <span data-step="4">نئی سحر</span>
       </nav>
 
       <div class="nav-cta">
-        <span id="navSenderPill">SPECIAL EDITION</span>
+        <span id="navSenderPill">۲۰۲۷</span>
       </div>
     </header>
 
-    <!-- Opening Hero Screen -->
-    <section class="hero" id="heroBlock">
-      <!-- Stage A: Initial Greeting + Name Input -->
+    <!-- =====================================
+         STAGE 1: OPENING SCREEN & NAME ENTRY
+         ===================================== -->
+    <section class="stage-view hero active" id="stage1">
       <div id="heroAsk">
         <div class="eyebrow">
           <svg class="ring-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <circle cx="7" cy="7" r="5.5" stroke="#e7bd64" stroke-width="1.5" />
             <circle cx="7" cy="7" r="2" fill="#f7e6c4" />
           </svg>
-          <span class="scramble" data-text="NEW YEAR 2027">NEW YEAR 2027</span>
+          <span>نئے سال ۲۰۲۷ کا خاص تحفہ</span>
         </div>
 
         <h1 class="hero-title">
-          <span class="line scramble" data-delay="0" data-text="Naye Saal Ka">Naye Saal Ka</span>
-          <span class="line scramble" data-delay="270" data-text="Ek Khaas Tohfa">Ek Khaas Tohfa</span>
+          <span class="line">نئے برس کی</span>
+          <span class="line gold-highlight">پہلی سنہری روشنی</span>
         </h1>
 
-        <p class="hero-desc" id="heroDesc">
-          Duniya mein bahut log hain, par 2027 ka yeh chhota sa tohfa sirf unke liye hai jo mere liye sach mein maayne rakhte hain.
+        <p class="hero-desc visible">
+          دنیا میں بہت لوگ ہیں، مگر یہ روشنی اور یہ محفل صرف ان کے لیے ہے جو دل کے بے حد قریب ہیں۔
         </p>
 
-        <div class="hero-actions" id="heroActions">
+        <div class="hero-actions wiped-in">
           <div class="name-input-wrap">
             <input
               type="text"
               id="visitorName"
-              placeholder="Apna pyaara sa naam likho..."
+              placeholder="اپنا خوبصورت نام لکھیے..."
               autocomplete="off"
               maxlength="32"
             />
           </div>
           <div class="btn-row">
             <button type="button" class="btn-white" id="openSurpriseBtn">
-              <span class="btn-label">SURPRISE KHOLO</span>
+              <span class="btn-label">تحفہ کھولیے</span>
               <span class="plus-disc">+</span>
             </button>
-            <button type="button" class="btn-dark" id="quickSkipBtn">
-              SIRF DEKHO
+            <button type="button" class="btn-dark is-visible" id="quickSkipBtn">
+              بغیر نام دیکھیے
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Stage B: 2-Second VIP Heart Check -->
+      <!-- 2-Second VIP Check -->
       <div id="heroChecking" class="hero-checking hidden">
         <div class="pulse-ring"></div>
-        <p id="checkingLabel" class="checking-label">Searching my heart...</p>
+        <p id="checkingLabel" class="checking-label">دل کے دریچوں میں تلاش جاری ہے...</p>
       </div>
 
-      <!-- Stage C: Personalized Welcome Revealed -->
+      <!-- Personalized Welcome -->
       <div id="heroWelcome" class="hero-welcome hidden">
         <div class="eyebrow">
           <svg class="ring-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <circle cx="7" cy="7" r="5.5" stroke="#e7bd64" stroke-width="1.5" />
             <circle cx="7" cy="7" r="2" fill="#f7e6c4" />
           </svg>
-          <span>CONFIRMED · BAHUT KHAAS HO TUM</span>
+          <span>تصدیق ہو گئی · آپ بے حد خاص ہیں</span>
         </div>
 
         <h1 class="hero-title">
-          <span class="line">Khush Aamdeed,</span>
-          <span class="line gold-highlight" id="welcomeVisitorName">Dost</span>
+          <span class="line">خوش آمدید،</span>
+          <span class="line gold-highlight" id="welcomeVisitorName">دوست</span>
         </h1>
 
-        <p class="hero-desc visible" id="welcomePersonalMsg">
-          Shayad main roz jatata nahi hoon, par sach yeh hai ki tumhari maujoodgi meri zindagi ko thoda aur khoobsurat banati hai. Is naye saal 2027 mein kadam rakhne se pehle, bas yeh ehsaas dilana tha ki tum mere liye kitne khaas ho.
+        <p class="hero-desc visible">
+          شاید ہم روز اظہار نہ کر پائیں، مگر سچ یہ ہے کہ آپ کی موجودگی ہماری زندگی کو تھوڑا اور خوبصورت بناتی ہے۔ نئے سال ۲۰۲۷ کی پہلی روشنی آپ کے نام۔
         </p>
 
         <div id="secretVipBox" class="secret-vip hidden">
-          <span class="secret-tag">EK KHAAS BAAT SIRF TUMHARE LIYE</span>
+          <span class="secret-tag">ایک خاص بات صرف آپ کے لیے</span>
           <p id="secretVipText"></p>
         </div>
 
-        <div class="welcome-footer">
-          <span class="sender-sign">— Dil se, <strong id="senderNameText"></strong></span>
-          <span class="next-badge">✨ Agla Safar (2026 Check-in & Reels) jald judega</span>
+        <div class="welcome-actions">
+          <button type="button" class="btn-white" id="toStage2Btn">
+            <span class="btn-label">آگے بڑھیے</span>
+            <span class="plus-disc">←</span>
+          </button>
+          <span class="sender-sign">— دل سے، <strong id="senderNameText"></strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         STAGE 2: 2026 — DIL KA HAAL
+         ===================================== -->
+    <section class="stage-view center-panel hidden" id="stage2">
+      <div class="glass-panel">
+        <div class="eyebrow">
+          <svg class="ring-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="5.5" stroke="#e7bd64" stroke-width="1.5" />
+            <circle cx="7" cy="7" r="2" fill="#f7e6c4" />
+          </svg>
+          <span>۲۰۲۶ · گزرے برس کا آئینہ</span>
+        </div>
+
+        <h2 class="panel-title">
+          اے عزیز <span class="gold-highlight" id="moodVisitorName">دوست</span>،
+        </h2>
+        <p class="panel-sub">
+          سچ بتائیے، گزرتا ہوا سال ۲۰۲۶ آپ کے لیے کیسا رہا؟ یہاں کوئی دیکھنے والا نہیں، بس آپ ہیں، آپ کا دل ہے، اور یہ خاموشی ہے۔
+        </p>
+
+        <div class="mood-grid" id="moodOptions">
+          <button type="button" class="mood-card" data-mood="heartbreak">
+            <span class="mood-icon">💔</span>
+            <div class="mood-text">
+              <strong>ٹوٹے ہوئے خواب اور دردِ دل</strong>
+              <small>کسی اپنے کے بچھڑنے یا دل ٹوٹنے کا غم</small>
+            </div>
+          </button>
+
+          <button type="button" class="mood-card" data-mood="debt">
+            <span class="mood-icon">🌧️</span>
+            <div class="mood-text">
+              <strong>وقت کی سختی، قرض اور آزمائشیں</strong>
+              <small>حالات کی تنگی اور ذمہ داریوں کا بوجھ</small>
+            </div>
+          </button>
+
+          <button type="button" class="mood-card" data-mood="mixed">
+            <span class="mood-icon">⚖️</span>
+            <div class="mood-text">
+              <strong>دھوپ اور چھاؤں کا سفر</strong>
+              <small>کبھی مسکراہٹ، کبھی آنسو — بس وقت گزر گیا</small>
+            </div>
+          </button>
+
+          <button type="button" class="mood-card" data-mood="love">
+            <span class="mood-icon">❤️</span>
+            <div class="mood-text">
+              <strong>نئے رشتے اور سکونِ قلب</strong>
+              <small>محبت، اپنائیت اور دل کو قرار ملا</small>
+            </div>
+          </button>
+
+          <button type="button" class="mood-card" data-mood="blessing">
+            <span class="mood-icon">✨</span>
+            <div class="mood-text">
+              <strong>آسانی، برکت اور شکر</strong>
+              <small>خوشیوں، کامیابی اور بہتر حالات کا سال</small>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         STAGE 3: HOURGLASS + REEL + SHAYARI
+         ===================================== -->
+    <section class="stage-view center-panel hidden" id="stage3">
+      <div class="glass-panel stage3-layout">
+        <!-- Left/Top: Reel Frame -->
+        <div class="reel-column">
+          <div class="reel-frame">
+            <video id="reelVideo" playsinline controls class="hidden"></video>
+            <div id="reelFallback" class="reel-fallback">
+              <div class="reel-orb"></div>
+              <span class="reel-tag">۲۰۲۷ · خاص پیغام</span>
+              <p id="reelFallbackSher" class="reel-fallback-sher"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right/Bottom: Shayari + Hope/Joy + Release Burden -->
+        <div class="poetry-column">
+          <div class="eyebrow">
+            <svg class="ring-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <circle cx="7" cy="7" r="5.5" stroke="#e7bd64" stroke-width="1.5" />
+              <circle cx="7" cy="7" r="2" fill="#f7e6c4" />
+            </svg>
+            <span id="stage3Eyebrow">وقت کا پیمانہ</span>
+          </div>
+
+          <div class="sher-card">
+            <p class="sher-lines" id="shayariCouplet1"></p>
+            <span class="sher-poet" id="shayariPoet1"></span>
+          </div>
+
+          <div class="sher-card secondary">
+            <p class="sher-lines" id="shayariCouplet2"></p>
+            <span class="sher-poet" id="shayariPoet2"></span>
+          </div>
+
+          <p class="heart-msg" id="hopeOrJoyMsg"></p>
+
+          <!-- Release Burden / Capture Memory Box -->
+          <div class="release-box" id="releaseArea">
+            <label id="releaseLabel" for="burdenInput">
+              اپنی کوئی ایک فکر یا بوجھ یہاں لکھیے اور ہواؤں کے سپرد کر دیجیے:
+            </label>
+            <div class="release-row">
+              <input type="text" id="burdenInput" placeholder="دل کی بات یہاں لکھیے..." maxlength="90" />
+              <button type="button" class="btn-gold-sm" id="releaseBurdenBtn">رِہا کیجیے ✨</button>
+            </div>
+            <p id="releaseConfirm" class="release-confirm hidden"></p>
+          </div>
+
+          <div class="stage3-footer">
+            <button type="button" class="btn-white" id="toStage4Btn">
+              <span class="btn-label">نئی سحر میں داخل ہوں</span>
+              <span class="plus-disc">+</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         STAGE 4: GOLDEN IRIS + 3D DASHBOARD
+         ===================================== -->
+    <section class="stage-view dashboard-wrap hidden" id="stage4">
+      <div class="dashboard-card" id="dashboardCard">
+        <!-- Dashboard Sidebar -->
+        <aside class="dash-sidebar">
+          <div class="dash-user">
+            <span class="dash-badge">۲۰۲۷ محفل</span>
+            <h3 id="dashVisitorName">دوست</h3>
+            <small id="dashMoodBadge">نیا آغاز</small>
+          </div>
+          <nav class="dash-nav" id="dashTabs">
+            <button type="button" class="dash-tab active" data-tab="fortune">۲۰۲۷ کا فالنامہ</button>
+            <button type="button" class="dash-tab" data-tab="game">چراغِ اُمید (کھیل)</button>
+            <button type="button" class="dash-tab" data-tab="lantern">آسمان کے نام دعا</button>
+            <button type="button" class="dash-tab" data-tab="gift">یادگار تحفہ</button>
+          </nav>
+        </aside>
+
+        <!-- Dashboard Main Content -->
+        <div class="dash-main">
+          <!-- KPI Strip -->
+          <div class="kpi-row">
+            <div class="kpi-box">
+              <span class="kpi-label">اُمید</span>
+              <strong class="kpi-val">۱۰۰٪</strong>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">نیا سال</span>
+              <strong class="kpi-val">۲۰۲۷</strong>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">دعا کا درجہ</span>
+              <strong class="kpi-val">خاص</strong>
+            </div>
+          </div>
+
+          <!-- TAB 1: FORTUNE -->
+          <div class="dash-pane active" id="pane-fortune">
+            <h2 class="dash-heading">نئے سال ۲۰۲۷ کا فالنامہ ✨</h2>
+            <p class="dash-sub">نیچے بٹن دبائیے اور دیکھیے نیا سال آپ کے لیے کون سی خوشخبری لا رہا ہے:</p>
+            <div class="fortune-box" id="fortuneResult">
+              <p>اپنی قسمت کا سنہری کارڈ کھولنے کے لیے تیار ہو جائیے...</p>
+            </div>
+            <button type="button" class="btn-white" id="drawFortuneBtn">
+              <span class="btn-label">فال نکالیے</span>
+              <span class="plus-disc">★</span>
+            </button>
+          </div>
+
+          <!-- TAB 2: MINI GAME (CHARAGH-E-UMMID) -->
+          <div class="dash-pane hidden" id="pane-game">
+            <div class="game-header">
+              <div>
+                <h2 class="dash-heading">چراغِ اُمید 🪔</h2>
+                <p class="dash-sub">۲۰ سیکنڈ میں سنہرے چراغ (✨) پکڑیے اور مایوسی کے سائے (🌑) سے بچیے!</p>
+              </div>
+              <div class="game-stats">
+                <span>وقت: <strong id="gameTimer">20</strong>s</span>
+                <span>اسکور: <strong id="gameScore">0</strong></span>
+              </div>
+            </div>
+            <div class="game-arena" id="gameArena">
+              <div class="game-overlay" id="gameOverlay">
+                <p id="gameResultText">کھیل شروع کرنے کے لیے نیچے کلک کیجیے</p>
+                <button type="button" class="btn-white" id="startGameBtn">
+                  <span class="btn-label">کھیل شروع کیجیے</span>
+                  <span class="plus-disc">▶</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: SKY LANTERN WISH -->
+          <div class="dash-pane hidden" id="pane-lantern">
+            <h2 class="dash-heading">آسمان کے نام ایک دعا 🏮</h2>
+            <p class="dash-sub">۲۰۲۷ کے لیے اپنی سب سے پیاری خواہش یا دعا لکھیے اور سنہری روشنی میں آسمان پر بھیج دیجیے:</p>
+            <div class="lantern-sky" id="lanternSky"></div>
+            <div class="release-row">
+              <input type="text" id="wishInput" placeholder="مثلاً: ۲۰۲۷ میں سکون، صحت اور کامیابی ملے..." maxlength="100" />
+              <button type="button" class="btn-gold-sm" id="sendLanternBtn">دعا بھیجیے ✨</button>
+            </div>
+          </div>
+
+          <!-- TAB 4: SHAREABLE CARD & WHATSAPP REPLY -->
+          <div class="dash-pane hidden" id="pane-gift">
+            <h2 class="dash-heading">آپ کا یادگار اُردو تحفہ 💌</h2>
+            <p class="dash-sub">اپنا ذاتی ۲۰۲۷ کا شاعری کارڈ تصویر کے طور پر محفوظ کیجیے یا واٹس ایپ پر دل کی بات بھیجیے:</p>
+
+            <div class="final-summary-card" id="summaryPreview">
+              <span class="sum-badge">۲۰۲۷ · خاص تحفہ</span>
+              <h3 id="sumName">دوست</h3>
+              <p id="sumSher" class="sum-sher"></p>
+              <span class="sum-sender" id="sumSender"></span>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn-white" id="downloadCardBtn">
+                <span class="btn-label">کارڈ ڈاؤن لوڈ کیجیے</span>
+                <span class="plus-disc">↓</span>
+              </button>
+              <button type="button" class="btn-dark is-visible" id="whatsappReplyBtn">
+                واٹس ایپ پر جواب بھیجیے 💬
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -126,6 +365,6 @@
 
   <script src="js/config.js"></script>
   <script src="js/fibres.js"></script>
-  <script src="js/intro.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
