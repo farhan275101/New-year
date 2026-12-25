@@ -60,8 +60,8 @@
 
   const state = {
     name: "Mere Khaas Dost",
-    mood: "mixed",
-    moodLabel: "Equinox",
+    mood: "heartbreak",
+    moodLabel: "DEAR ZINDAGI",
     fortune: "2027 mein sukoon aur barkat tumhara intezaar kar rahi hai.",
     gameScore: 0
   };
@@ -69,18 +69,18 @@
   const MOOD_DATA = {
     heartbreak: {
       num: "NO 01 / 05",
-      title: "Fracture · Dil Toota",
+      title: "DEAR ZINDAGI",
       sher1: "جو گزاری نہ جا سکی ہم سے\nہم نے وہ زندگی گزاری ہے",
       poet1: "JAUN ELIA",
       sher2: "دل ناامید تو نہیں ناکام ہی تو ہے\nلمبی ہے غم کی شام مگر شام ہی تو ہے",
       poet2: "FAIZ AHMAD FAIZ",
-      msg: "Jaanta hoon guzre saal ne dil par gehre zakhm chhode hain. Par yaad rakhna, raat kitni bhi lambi ho, subah hoti hi hai. 2027 tumhare dil ko sukoon aur naya marham dega.",
-      releaseLabel: "2026 ka koi dard ya adhoori baat yahan likho:",
+      msg: "Dear Zindagi, 2026 aasan nahi tha. Kuch log chhoot gaye, kuch khwab adhoore rahe, par tune har mod par humein thoda aur mazboot banaya. Shukriya har us pal ke liye jisne jeena sikhaya.",
+      releaseLabel: "2026 ki Zindagi ke naam apni ek line likho:",
       isJoy: false
     },
     debt: {
       num: "NO 02 / 05",
-      title: "Weight · Mushkil Waqt",
+      title: "WEIGHT",
       sher1: "دل ناامید تو نہیں ناکام ہی تو ہے\nلمبی ہے غم کی شام مگر شام ہی تو ہے",
       poet1: "FAIZ AHMAD FAIZ",
       sher2: "تو شاہیں ہے، پرواز ہے کام تیرا\nترے سامنے آسماں اور بھی ہیں",
@@ -91,7 +91,7 @@
     },
     mixed: {
       num: "NO 03 / 05",
-      title: "Equinox · Dhoop & Chhaon",
+      title: "EQUINOX",
       sher1: "خوش رہے تُو کہ زندگی اپنی\nعمر بھر کی امیدواری ہے",
       poet1: "JAUN ELIA",
       sher2: "دل ناامید تو نہیں ناکام ہی تو ہے\nلمبی ہے غم کی شام مگر شام ہی تو ہے",
@@ -102,7 +102,7 @@
     },
     love: {
       num: "NO 04 / 05",
-      title: "Devotion · Naye Rishte",
+      title: "DEVOTION",
       sher1: "دیکھیے پاتے ہیں عشاق بتوں سے کیا فیض\nاک برہمن نے کہا ہے کہ یہ سال اچھا ہے",
       poet1: "MIRZA GHALIB",
       sher2: "ستاروں سے آگے جہاں اور بھی ہیں\nابھی عشق کے امتحاں اور بھی ہیں",
@@ -113,7 +113,7 @@
     },
     blessing: {
       num: "NO 05 / 05",
-      title: "Grace · Khushi & Barkat",
+      title: "GRACE",
       sher1: "دیکھیے پاتے ہیں عشاق بتوں سے کیا فیض\nاک برہمن نے کہا ہے کہ یہ سال اچھا ہے",
       poet1: "MIRZA GHALIB",
       sher2: "تو شاہیں ہے، پرواز ہے کام تیرا\nترے سامنے آسماں اور بھی ہیں",
@@ -197,7 +197,7 @@
       x: Math.random(), y: Math.random(), r: 16 + (i % 5) * 14, vx: (Math.random() - 0.5) * 0.0015, vy: -0.001 - Math.random() * 0.0015
     }));
     function draw() {
-      c.width = c.clientWidth || 400; c.height = c.clientHeight || 150;
+      c.width = c.clientWidth || 400; c.height = c.clientHeight || 200;
       const g = ctx.createLinearGradient(0, 0, c.width, c.height);
       g.addColorStop(0, "#1c0b1e"); g.addColorStop(1, "#0f0710");
       ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height);
@@ -228,7 +228,7 @@
 
     document.getElementById("stage3Index").textContent = data.num;
     document.getElementById("stage3Title").textContent = data.title;
-    document.getElementById("filmLabel").textContent = `REEL · ${print.title}`;
+    document.getElementById("filmLabel").textContent = `PLATE ${print.num} · ${print.title}`;
     document.getElementById("shayariCouplet1").textContent = data.sher1;
     document.getElementById("shayariPoet1").textContent = data.poet1;
     document.getElementById("shayariCouplet2").textContent = data.sher2;
@@ -240,23 +240,44 @@
 
     const videoEl = document.getElementById("reelVideo");
     const filmCanvas = document.getElementById("ambientFilmCanvas");
-    videoEl.classList.add("hidden");
-    filmCanvas.classList.remove("hidden");
-    startAmbientFilm();
-
+    const soundBtn = document.getElementById("soundToggleBtn");
     const src = NEW_YEAR_CONFIG.reels[mood];
+
+    videoEl.pause();
+    videoEl.removeAttribute("src");
+    videoEl.load();
+    soundBtn.classList.add("hidden");
+
     if (src) {
+      cancelAnimationFrame(filmAnimId);
+      filmCanvas.classList.add("hidden");
+      videoEl.classList.remove("hidden");
+      soundBtn.classList.remove("hidden");
       videoEl.src = src;
-      videoEl.onloadeddata = () => {
-        cancelAnimationFrame(filmAnimId);
-        filmCanvas.classList.add("hidden");
-        videoEl.classList.remove("hidden");
-        videoEl.play().catch(() => {});
-      };
+      videoEl.muted = false;
+      soundBtn.textContent = "MUTE";
+
       videoEl.onerror = () => {
         videoEl.classList.add("hidden");
+        soundBtn.classList.add("hidden");
         filmCanvas.classList.remove("hidden");
+        startAmbientFilm();
       };
+
+      videoEl.play().catch(() => {
+        videoEl.muted = true;
+        soundBtn.textContent = "TAP FOR SOUND";
+        videoEl.play().catch(() => {});
+      });
+
+      soundBtn.onclick = () => {
+        videoEl.muted = !videoEl.muted;
+        soundBtn.textContent = videoEl.muted ? "TAP FOR SOUND" : "MUTE";
+      };
+    } else {
+      videoEl.classList.add("hidden");
+      filmCanvas.classList.remove("hidden");
+      startAmbientFilm();
     }
 
     setTimeout(() => document.getElementById("stage3").classList.remove("hidden"), 650);
@@ -264,12 +285,17 @@
 
   window.onRingCardClosed = function () {
     cancelAnimationFrame(filmAnimId);
-    document.getElementById("reelVideo").pause();
+    const videoEl = document.getElementById("reelVideo");
+    videoEl.pause();
     document.getElementById("stage3").classList.add("hidden");
     ringHud.classList.remove("hidden");
     frontViewBtn.classList.remove("hidden");
     setStepNav(2);
   };
+
+  document.getElementById("backToRingTopBtn").addEventListener("click", () => {
+    if (window.ringApi) window.ringApi.closeCard();
+  });
 
   document.getElementById("backToRingBtn").addEventListener("click", () => {
     if (window.ringApi) window.ringApi.closeCard();
@@ -282,7 +308,7 @@
     const confirm = document.getElementById("releaseConfirm");
     confirm.textContent = MOOD_DATA[state.mood].isJoy
       ? "Preserved in this year's archive."
-      : "Released. Leave that weight in 2026.";
+      : "Sealed in 2026. Leave that weight behind.";
     confirm.classList.remove("hidden");
   });
 
