@@ -25,7 +25,6 @@
     });
   }
 
-  // Bespoke Fine-Art Procedural Exhibition Prints (No emojis!)
   function createGalleryPrint(p) {
     const c = document.createElement("canvas");
     c.width = 512; c.height = 768;
@@ -50,7 +49,6 @@
     ctx.rect(pad, pad, pw, ph);
     ctx.clip();
 
-    // Fine-art atmospheric motif per mood
     ctx.strokeStyle = "rgba(247, 230, 196, 0.35)";
     ctx.fillStyle = "rgba(231, 189, 100, 0.22)";
     if (p.style === "rain") {
@@ -83,8 +81,7 @@
       ctx.beginPath(); ctx.moveTo(pad, 460); ctx.lineTo(pad + pw, 460); ctx.stroke();
     }
 
-    // Minimal exhibition typography on print
-    ctx.fillStyle = "rgba(247, 230, 196, 0.7)";
+    ctx.fillStyle = "rgba(247, 230, 196, 0.72)";
     ctx.font = "600 18px Geist, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(`PLATE ${p.num}`, 256, pad + 64);
@@ -93,7 +90,7 @@
     ctx.font = "700 34px Geist, sans-serif";
     ctx.fillText(p.title, 256, pad + ph - 96);
 
-    ctx.fillStyle = "rgba(245, 244, 247, 0.72)";
+    ctx.fillStyle = "rgba(245, 244, 247, 0.74)";
     ctx.font = "500 18px Geist, sans-serif";
     ctx.fillText(p.sub.toUpperCase(), 256, pad + ph - 58);
     ctx.restore();
@@ -283,7 +280,7 @@
   let openP = 0, openTarget = 0, openedIndex = -1;
   let isDragging = false, dragMoved = false, startX = 0, startY = 0, startPos = 0, startPitch = 0, dragVel = 0;
   let wheelIdle = null, prevPx = posToPixels(2), prevVelPx = 0, lastVp = null, lastCurv = 0;
-  let darkVal = 0, darkTarget = 0;
+  let darkVal = 1, darkTarget = 1;
 
   window.setRingDark = (isDark) => { darkTarget = isDark ? 1 : 0; };
 
@@ -328,6 +325,24 @@
     clearTimeout(wheelIdle);
     wheelIdle = setTimeout(() => { ringTarget = Math.round(ringTarget); }, 160);
   }, { passive: false });
+
+  window.addEventListener("keydown", (e) => {
+    if (canvas.classList.contains("hidden")) return;
+    if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+    if (openedIndex >= 0) {
+      if (e.key === "Escape") closeCard();
+      return;
+    }
+    if (e.key === "ArrowRight") ringTarget = Math.round(ringTarget) + 1;
+    if (e.key === "ArrowLeft") ringTarget = Math.round(ringTarget) - 1;
+    if (e.key === "ArrowUp") pitchTarget = Math.min(1.42, pitchTarget + 0.21);
+    if (e.key === "ArrowDown") pitchTarget = Math.max(-0.9, pitchTarget - 0.21);
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      const frontIdx = ((Math.round(ringPos) % PRINTS.length) + PRINTS.length) % PRINTS.length;
+      openCard(frontIdx);
+    }
+  });
 
   function handleTap(cx, cy) {
     if (openedIndex >= 0 || !lastVp) return;
@@ -424,10 +439,10 @@
     const vp = mulMat4(perspective(fov, W / H, 20, 16000, (2 * 0.0714 * H0 * (1 - steep) * (1 - openP)) / H), lookAt(eye, [pan, lift, 0]));
     lastVp = vp;
 
-    // Silk Ivory (#f8f3ef) vs Nocturne Plum (#18091a)
-    const bgR = 0.973 + (0.094 - 0.973) * darkVal;
-    const bgG = 0.953 + (0.035 - 0.953) * darkVal;
-    const bgB = 0.937 + (0.102 - 0.937) * darkVal;
+    // Silk Ivory (#f8f3ef) vs Rich Nocturne Velvet (#130816)
+    const bgR = 0.973 + (0.075 - 0.973) * darkVal;
+    const bgG = 0.953 + (0.031 - 0.953) * darkVal;
+    const bgB = 0.937 + (0.086 - 0.937) * darkVal;
 
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(bgR, bgG, bgB, 1.0);
@@ -460,7 +475,6 @@
       gl.drawElements(gl.TRIANGLES, idxs.length, gl.UNSIGNED_SHORT, 0);
     });
 
-    // Dotted Rail + Center Marker
     gl.useProgram(pDot); gl.bindVertexArray(vaoDot);
     gl.uniformMatrix4fv(gl.getUniformLocation(pDot, "uViewProj"), false, vp);
     gl.uniform1f(gl.getUniformLocation(pDot, "uCurvature"), curvature);
