@@ -1,89 +1,102 @@
 (function () {
   const canvas = document.getElementById("ringCanvas");
   if (!canvas) return;
-
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "high-performance" });
   if (!gl) return;
 
-  // 5 Core Moods repeated twice around the ring = 10 hanging 3D prints
   const MOOD_DEFS = [
-    { id: "heartbreak", icon: "💔", title: "DIL TOOTA", sub: "Dard-e-Dil & Tanhaai", c1: "#3a162c", c2: "#160a14" },
-    { id: "debt",       icon: "🌧️", title: "MUSHKIL WAQT", sub: "Karz, Tension & Bojh", c1: "#23253d", c2: "#0d0e1a" },
-    { id: "mixed",      icon: "⚖️", title: "MILA-JULA SAAL", sub: "Kabhi Dhoop, Kabhi Chhaon", c1: "#332619", c2: "#120d08" },
-    { id: "love",       icon: "❤️", title: "NAYE RISHTE", sub: "Pyaar, Apnapan & Sukoon", c1: "#421c27", c2: "#180a0e" },
-    { id: "blessing",   icon: "✨", title: "KHUSHI & ASANI", sub: "Barkat, Jeet & Shukar", c1: "#3d2f12", c2: "#140f05" }
+    { id: "heartbreak", num: "01", title: "FRACTURE", sub: "Dard-e-Dil & Silence", c1: "#3a1b2e", c2: "#160a14", border: true, style: "rain" },
+    { id: "debt",       num: "02", title: "WEIGHT",   sub: "Karz, Struggle & Patience", c1: "#23253a", c2: "#0e101c", border: false, style: "lines" },
+    { id: "mixed",      num: "03", title: "EQUINOX",  sub: "Dhoop & Chhaon", c1: "#332519", c2: "#17100a", border: false, style: "split" },
+    { id: "love",       num: "04", title: "DEVOTION", sub: "Naye Rishte & Sukoon", c1: "#4a192c", c2: "#1c0911", border: true, style: "eclipse" },
+    { id: "blessing",   num: "05", title: "GRACE",    sub: "Barkat, Asani & Shukar", c1: "#3f2e12", c2: "#181105", border: false, style: "horizon" }
   ];
 
   const PRINTS = [];
   for (let i = 0; i < 10; i++) {
     const m = MOOD_DEFS[i % 5];
     PRINTS.push({
-      index: i,
-      moodId: m.id,
-      icon: m.icon,
-      title: m.title,
-      sub: m.sub,
-      c1: m.c1,
-      c2: m.c2,
-      baseW: [230, 260, 236, 250, 265][i % 5],
-      baseH: [355, 390, 345, 375, 385][i % 5],
+      index: i, ...m,
+      baseW: [222, 260, 232, 248, 266][i % 5],
+      baseH: [340, 388, 344, 374, 384][i % 5],
       gap: 48,
-      sway: 0, swayV: 0,
-      flare: 0, flareV: 0,
-      roll: 0,
+      sway: 0, swayV: 0, flare: 0, flareV: 0, roll: 0,
       texture: null
     });
   }
 
-  // Generate high-res 512x768 card texture via 2D canvas
-  function createCardTexture(p) {
+  // Bespoke Fine-Art Procedural Exhibition Prints (No emojis!)
+  function createGalleryPrint(p) {
     const c = document.createElement("canvas");
-    c.width = 512;
-    c.height = 768;
+    c.width = 512; c.height = 768;
     const ctx = c.getContext("2d");
 
-    const g = ctx.createLinearGradient(0, 0, 0, 768);
+    if (p.border) {
+      ctx.fillStyle = "#f5f2f6";
+      ctx.fillRect(0, 0, 512, 768);
+    }
+    const pad = p.border ? 32 : 0;
+    const pw = 512 - pad * 2;
+    const ph = p.border ? 768 - pad * 2.55 : 768;
+
+    const g = ctx.createLinearGradient(0, pad, 0, pad + ph);
     g.addColorStop(0, p.c1);
     g.addColorStop(1, p.c2);
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 512, 768);
+    ctx.fillRect(pad, pad, pw, ph);
 
-    // Warm radial glow behind icon
-    const rg = ctx.createRadialGradient(256, 260, 10, 256, 260, 240);
-    rg.addColorStop(0, "rgba(231, 189, 100, 0.35)");
-    rg.addColorStop(1, "rgba(231, 189, 100, 0)");
-    ctx.fillStyle = rg;
-    ctx.fillRect(0, 0, 512, 768);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(pad, pad, pw, ph);
+    ctx.clip();
 
-    // Gold inner frame
-    ctx.strokeStyle = "rgba(231, 189, 100, 0.55)";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(24, 24, 464, 720);
+    // Fine-art atmospheric motif per mood
+    ctx.strokeStyle = "rgba(247, 230, 196, 0.35)";
+    ctx.fillStyle = "rgba(231, 189, 100, 0.22)";
+    if (p.style === "rain") {
+      for (let i = 0; i < 42; i++) {
+        const x = pad + ((i * 37) % pw);
+        const y = pad + ((i * 83) % ph);
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 10, y + 75); ctx.stroke();
+      }
+    } else if (p.style === "lines") {
+      for (let i = 0; i < 16; i++) {
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(pad, pad + 180 + i * 24); ctx.lineTo(pad + pw, pad + 210 + i * 24); ctx.stroke();
+      }
+    } else if (p.style === "split") {
+      ctx.fillStyle = "rgba(247, 230, 196, 0.14)";
+      ctx.fillRect(pad, pad, pw * 0.5, ph);
+      ctx.beginPath(); ctx.arc(256, 340, 96, 0, Math.PI * 2); ctx.stroke();
+    } else if (p.style === "eclipse") {
+      const rg = ctx.createRadialGradient(256, 320, 40, 256, 320, 180);
+      rg.addColorStop(0, "rgba(247, 230, 196, 0.55)");
+      rg.addColorStop(1, "rgba(231, 189, 100, 0)");
+      ctx.fillStyle = rg; ctx.fillRect(pad, pad, pw, ph);
+      ctx.fillStyle = p.c2; ctx.beginPath(); ctx.arc(256, 320, 74, 0, Math.PI * 2); ctx.fill();
+    } else {
+      const rg = ctx.createRadialGradient(256, 460, 10, 256, 460, 260);
+      rg.addColorStop(0, "rgba(247, 230, 196, 0.7)");
+      rg.addColorStop(1, "rgba(231, 189, 100, 0)");
+      ctx.fillStyle = rg; ctx.fillRect(pad, pad, pw, ph);
+      ctx.beginPath(); ctx.moveTo(pad, 460); ctx.lineTo(pad + pw, 460); ctx.stroke();
+    }
 
-    // Top badge
-    ctx.fillStyle = "rgba(247, 230, 196, 0.72)";
-    ctx.font = "600 22px sans-serif";
+    // Minimal exhibition typography on print
+    ctx.fillStyle = "rgba(247, 230, 196, 0.7)";
+    ctx.font = "600 18px Geist, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(`0${(p.index % 5) + 1} · 2026`, 256, 95);
+    ctx.fillText(`PLATE ${p.num}`, 256, pad + 64);
 
-    // Emoji icon
-    ctx.font = "128px sans-serif";
-    ctx.fillText(p.icon, 256, 305);
-
-    // Title
     ctx.fillStyle = "#f7e6c4";
-    ctx.font = "700 40px sans-serif";
-    ctx.fillText(p.title, 256, 465);
+    ctx.font = "700 34px Geist, sans-serif";
+    ctx.fillText(p.title, 256, pad + ph - 96);
 
-    // Subtitle
-    ctx.fillStyle = "rgba(245, 244, 247, 0.76)";
-    ctx.font = "500 26px sans-serif";
-    ctx.fillText(p.sub, 256, 525);
-
-    // Bottom tap prompt
-    ctx.fillStyle = "#e7bd64";
-    ctx.font = "600 20px sans-serif";
-    ctx.fillText("TAP TO OPEN", 256, 680);
+    ctx.fillStyle = "rgba(245, 244, 247, 0.72)";
+    ctx.font = "500 18px Geist, sans-serif";
+    ctx.fillText(p.sub.toUpperCase(), 256, pad + ph - 58);
+    ctx.restore();
 
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -95,14 +108,10 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return tex;
   }
+  PRINTS.forEach((p) => { p.texture = createGalleryPrint(p); });
 
-  PRINTS.forEach((p) => { p.texture = createCardTexture(p); });
-
-  // Shaders
   function compile(t, s) {
-    const sh = gl.createShader(t);
-    gl.shaderSource(sh, s);
-    gl.compileShader(sh);
+    const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh);
     return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
   }
   function prog(vs, fs) {
@@ -117,30 +126,25 @@
     precision highp float;
     layout(location=0) in vec2 aUv;
     uniform mat4 uViewProj;
-    uniform float uCenterOffset, uWidth, uHeight, uCurvature, uRadius;
-    uniform float uSway, uFlare, uHemLift;
+    uniform float uCenterOffset, uWidth, uHeight, uCurvature, uRadius, uSway, uFlare, uHemLift;
     out vec2 vUv;
     out vec3 vNormal, vWorldPos;
-
     void main() {
       vUv = aUv;
       float loose = pow(aUv.y, 1.7);
       float xRail = uCenterOffset + (aUv.x - 0.5) * uWidth + uSway * loose;
-
-      vec3 railPos, nrm;
+      vec3 rp, n;
       if (uCurvature > 0.000001) {
         float a = uCurvature * xRail;
-        railPos = vec3(sin(a) / uCurvature, 0.0, uRadius - 2.0 * sin(a * 0.5) * sin(a * 0.5) / uCurvature);
-        nrm = vec3(sin(a), 0.0, cos(a));
+        rp = vec3(sin(a) / uCurvature, 0.0, uRadius - 2.0 * sin(a * 0.5) * sin(a * 0.5) / uCurvature);
+        n = vec3(sin(a), 0.0, cos(a));
       } else {
-        railPos = vec3(xRail, 0.0, uRadius);
-        nrm = vec3(0.0, 0.0, 1.0);
+        rp = vec3(xRail, 0.0, uRadius);
+        n = vec3(0.0, 0.0, 1.0);
       }
-
-      vec3 wp = railPos + nrm * (uFlare * loose);
+      vec3 wp = rp + n * (uFlare * loose);
       wp.y = -uHeight * aUv.y + uHemLift * (aUv.y * aUv.y);
-      vNormal = nrm;
-      vWorldPos = wp;
+      vNormal = n; vWorldPos = wp;
       gl_Position = uViewProj * vec4(wp, 1.0);
     }
   `;
@@ -150,21 +154,18 @@
     in vec2 vUv;
     in vec3 vNormal, vWorldPos;
     uniform sampler2D uTex;
-    uniform vec3 uEyePos;
-    uniform float uRoll;
+    uniform vec3 uEyePos, uPageCol;
+    uniform float uRoll, uDark;
     out vec4 fragColor;
-
     void main() {
       if (vUv.y > 1.0 - uRoll) discard;
-      vec3 toEye = normalize(uEyePos - vWorldPos);
-      bool isFront = dot(vNormal, toEye) >= 0.0;
+      bool isFront = dot(vNormal, normalize(uEyePos - vWorldPos)) >= 0.0;
       vec2 uv = isFront ? vUv : vec2(1.0 - vUv.x, vUv.y);
       vec3 col = texture(uTex, uv).rgb;
-      vec3 lightDir = normalize(vec3(-0.45, 0.35, 0.82));
-      float shade = 0.90 + 0.12 * dot(isFront ? vNormal : -vNormal, lightDir);
-      col *= shade;
+      col *= 0.90 + 0.12 * dot(isFront ? vNormal : -vNormal, normalize(vec3(-0.45, 0.35, 0.82)));
       if (!isFront) {
-        col = mix(col, vec3(0.0549, 0.0353, 0.0157), 0.55);
+        float mixAmt = mix(0.68, 0.34, uDark);
+        col = mix(col, uPageCol, mixAmt);
       }
       fragColor = vec4(col, 1.0);
     }
@@ -182,8 +183,7 @@
         p = vec3(sin(a) / uCurvature, uYOffset, uRadius - 2.0 * sin(a * 0.5) * sin(a * 0.5) / uCurvature);
         n = vec3(sin(a), 0.0, cos(a));
       } else {
-        p = vec3(uX, uYOffset, uRadius);
-        n = vec3(0.0, 0.0, 1.0);
+        p = vec3(uX, uYOffset, uRadius); n = vec3(0.0, 0.0, 1.0);
       }
       vec3 t = vec3(n.z, 0.0, -n.x);
       vec3 wp = p + t * (aLocal.x * uSize) + vec3(0.0, aLocal.y * uSize, 0.0) + n * uZPush;
@@ -202,132 +202,70 @@
   const pDot = prog(DOT_VS, DOT_FS);
   if (!pPrint || !pDot) return;
 
-  // 12x14 Print Mesh
-  const COLS = 12, ROWS = 14;
-  const uvs = [], idxs = [];
-  for (let r = 0; r <= ROWS; r++) {
-    for (let c = 0; c <= COLS; c++) {
-      uvs.push(c / COLS, r / ROWS);
-    }
-  }
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      const a = r * (COLS + 1) + c;
-      const b = a + 1;
-      const d = a + (COLS + 1);
-      const e = d + 1;
-      idxs.push(a, d, b, b, d, e);
-    }
+  const COLS = 12, ROWS = 14, uvs = [], idxs = [];
+  for (let r = 0; r <= ROWS; r++) for (let c = 0; c <= COLS; c++) uvs.push(c / COLS, r / ROWS);
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const a = r * (COLS + 1) + c, b = a + 1, d = a + (COLS + 1), e = d + 1;
+    idxs.push(a, d, b, b, d, e);
   }
 
   const vaoPrint = gl.createVertexArray();
   gl.bindVertexArray(vaoPrint);
-  const bUv = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, bUv);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(uvs), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const bIdx = gl.createBuffer();
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bIdx);
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idxs), gl.STATIC_DRAW);
+  const bUv = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bUv); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(uvs), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const bIdx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idxs), gl.STATIC_DRAW);
 
-  // 10-sided polygon for rail dots & square for marker
   const dotVerts = [0, 0];
-  for (let i = 0; i <= 10; i++) {
-    const a = (i / 10) * Math.PI * 2;
-    dotVerts.push(Math.cos(a) * 0.5, Math.sin(a) * 0.5);
-  }
-  const vaoDot = gl.createVertexArray();
-  gl.bindVertexArray(vaoDot);
-  const bDot = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, bDot);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(dotVerts), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  for (let i = 0; i <= 10; i++) { const a = (i / 10) * Math.PI * 2; dotVerts.push(Math.cos(a) * 0.5, Math.sin(a) * 0.5); }
+  const vaoDot = gl.createVertexArray(); gl.bindVertexArray(vaoDot);
+  const bDot = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bDot); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(dotVerts), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-  const sqVerts = new Float32Array([-0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5]);
-  const vaoSq = gl.createVertexArray();
-  gl.bindVertexArray(vaoSq);
-  const bSq = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, bSq);
-  gl.bufferData(gl.ARRAY_BUFFER, sqVerts, gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const vaoSq = gl.createVertexArray(); gl.bindVertexArray(vaoSq);
+  const bSq = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bSq);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-  // Matrix helpers
   function mulMat4(a, b) {
     const o = new Float32Array(16);
-    for (let c = 0; c < 4; c++) {
-      for (let r = 0; r < 4; r++) {
-        o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
-      }
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+      o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
     }
     return o;
   }
-
-  function perspective(fovRad, aspect, near, far, shiftNdc) {
-    const f = 1.0 / Math.tan(fovRad * 0.5);
-    const nf = 1.0 / (near - far);
+  function perspective(fov, asp, n, f, shiftNdc) {
+    const t = 1 / Math.tan(fov * 0.5), nf = 1 / (n - f);
+    return new Float32Array([t / asp, 0, 0, 0, 0, t, 0, 0, 0, shiftNdc, (f + n) * nf, -1, 0, 0, 2 * f * n * nf, 0]);
+  }
+  function lookAt(eye, tgt) {
+    let zx = eye[0] - tgt[0], zy = eye[1] - tgt[1], zz = eye[2] - tgt[2];
+    let l = Math.hypot(zx, zy, zz) || 1; zx /= l; zy /= l; zz /= l;
+    let xx = zz, xz = -zx; l = Math.hypot(xx, xz) || 1; xx /= l; xz /= l;
+    const yx = zy * xz, yy = zz * xx - zx * xz, yz = -zy * xx;
     return new Float32Array([
-      f / aspect, 0, 0, 0,
-      0, f, 0, 0,
-      0, shiftNdc, (far + near) * nf, -1,
-      0, 0, 2 * far * near * nf, 0
+      xx, yx, zx, 0, 0, yy, zy, 0, xz, yz, zz, 0,
+      -(xx * eye[0] + xz * eye[2]), -(yx * eye[0] + yy * eye[1] + yz * eye[2]), -(zx * eye[0] + zy * eye[1] + zz * eye[2]), 1
     ]);
   }
-
-  function lookAt(eye, target) {
-    let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
-    let len = Math.hypot(zx, zy, zz) || 1;
-    zx /= len; zy /= len; zz /= len;
-    let xx = zz, xy = 0, xz = -zx; // up=(0,1,0) cross z
-    len = Math.hypot(xx, xy, xz) || 1;
-    xx /= len; xz /= len;
-    const yx = zy * xz - zz * xy;
-    const yy = zz * xx - zx * xz;
-    const yz = zx * xy - zy * xx;
-    return new Float32Array([
-      xx, yx, zx, 0,
-      xy, yy, zy, 0,
-      xz, yz, zz, 0,
-      -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
-      -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
-      -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
-      1
-    ]);
-  }
-
-  function projectPoint(vp, p) {
+  function project(vp, p) {
     const x = vp[0] * p[0] + vp[4] * p[1] + vp[8] * p[2] + vp[12];
     const y = vp[1] * p[0] + vp[5] * p[1] + vp[9] * p[2] + vp[13];
     const w = vp[3] * p[0] + vp[7] * p[1] + vp[11] * p[2] + vp[15];
     return [(x / w * 0.5 + 0.5) * W, (0.5 - y / w * 0.5) * H, w];
   }
 
-  // Layout & Ring Metrics
   let W = window.innerWidth, H = window.innerHeight, S = 1, H0 = 504, U = 1, R = 700, CIRC = 4400;
   function updateMetrics() {
     W = window.innerWidth; H = window.innerHeight;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.max(1, Math.floor(W * dpr));
     canvas.height = Math.max(1, Math.floor(H * dpr));
-
-    if (W / H <= 1.05) {
-      S = Math.min(0.46 * H / 504, W / 430);
-    } else {
-      S = Math.min(W / 1180, Math.min(0.56 * H, Math.max(560, 0.315 * W)) / 504);
-    }
-    H0 = 504 * S;
-    U = Math.max(S, 0.68);
-
+    S = (W / H <= 1.05)
+      ? Math.min(0.46 * H / 504, W / 430)
+      : Math.min(W / 1180, Math.min(0.56 * H, Math.max(560, 0.315 * W)) / 504);
+    H0 = 504 * S; U = Math.max(S, 0.68);
     let total = 0;
-    PRINTS.forEach((p) => {
-      p.w = p.baseW * S;
-      p.h = p.baseH * S;
-      p.gapPx = p.gap * S;
-      p.railPos = total + p.w * 0.5;
-      total += p.w + p.gapPx;
-    });
+    PRINTS.forEach((p) => { p.w = p.baseW * S; p.h = p.baseH * S; p.gapPx = p.gap * S; p.railPos = total + p.w * 0.5; total += p.w + p.gapPx; });
     CIRC = Math.max(total, 2 * Math.PI * 420 * S);
     R = CIRC / (2 * Math.PI);
   }
@@ -335,341 +273,223 @@
   updateMetrics();
 
   function posToPixels(pos) {
-    const n = PRINTS.length;
-    const wrapped = ((pos % n) + n) % n;
-    const i0 = Math.floor(wrapped);
-    const i1 = (i0 + 1) % n;
-    const frac = wrapped - i0;
-    let d = PRINTS[i1].railPos - PRINTS[i0].railPos;
-    if (d < 0) d += CIRC;
-    return PRINTS[i0].railPos + d * frac;
+    const n = PRINTS.length, wr = ((pos % n) + n) % n, i0 = Math.floor(wr), i1 = (i0 + 1) % n;
+    let d = PRINTS[i1].railPos - PRINTS[i0].railPos; if (d < 0) d += CIRC;
+    return PRINTS[i0].railPos + d * (wr - i0);
   }
 
-  // Simulation State
-  let ringTarget = 0, ringGoal = 0, ringPos = 0, ringVel = 0;
+  let ringTarget = 2, ringGoal = 2, ringPos = 2, ringVel = 0;
   let pitchTarget = 0, pitchGoal = 0, pitch = 0, pitchVel = 0;
   let openP = 0, openTarget = 0, openedIndex = -1;
-  let isDragging = false, dragMoved = false, startX = 0, startY = 0, startPos = 0, startPitch = 0, lastX = 0, dragVel = 0;
-  let wheelIdleTimer = null;
-  let prevPx = posToPixels(0), prevVelPx = 0;
-  let lastViewProj = null, lastCurvature = 0;
+  let isDragging = false, dragMoved = false, startX = 0, startY = 0, startPos = 0, startPitch = 0, dragVel = 0;
+  let wheelIdle = null, prevPx = posToPixels(2), prevVelPx = 0, lastVp = null, lastCurv = 0;
+  let darkVal = 0, darkTarget = 0;
+
+  window.setRingDark = (isDark) => { darkTarget = isDark ? 1 : 0; };
 
   function wrapDelta(from, to) {
-    const n = PRINTS.length;
-    let d = (to - from) % n;
-    if (d > n / 2) d -= n;
-    if (d < -n / 2) d += n;
+    const n = PRINTS.length; let d = (to - from) % n;
+    if (d > n / 2) d -= n; if (d < -n / 2) d += n;
     return d;
   }
 
-  // Input Handlers
   canvas.addEventListener("pointerdown", (e) => {
     if (canvas.classList.contains("hidden")) return;
-    isDragging = true;
-    dragMoved = false;
-    startX = lastX = e.clientX;
-    startY = e.clientY;
-    startPos = ringTarget;
-    startPitch = pitchTarget;
-    dragVel = 0;
+    isDragging = true; dragMoved = false; startX = e.clientX; startY = e.clientY;
+    startPos = ringTarget; startPitch = pitchTarget; dragVel = 0;
     canvas.setPointerCapture(e.pointerId);
   });
 
   canvas.addEventListener("pointermove", (e) => {
     if (!isDragging) return;
-    const dx = e.clientX - startX;
-    const dy = e.clientY - startY;
-    if (Math.hypot(dx, dy) > 6) {
-      dragMoved = true;
-      canvas.classList.add("is-dragging");
-    }
+    const dx = e.clientX - startX, dy = e.clientY - startY;
+    if (Math.hypot(dx, dy) > 6) { dragMoved = true; canvas.classList.add("is-dragging"); }
     if (!dragMoved || openedIndex >= 0) return;
-
     const stepPx = (PRINTS[0].w + PRINTS[0].gapPx) || 260;
-    const newTarget = startPos - dx / stepPx;
-    dragVel = (newTarget - ringTarget) * 30;
-    ringTarget = ringGoal = newTarget;
+    const nt = startPos - dx / stepPx;
+    dragVel = (nt - ringTarget) * 30;
+    ringTarget = ringGoal = nt;
     pitchTarget = Math.max(-0.9, Math.min(1.42, startPitch + dy * 0.0049));
-    lastX = e.clientX;
   });
 
   canvas.addEventListener("pointerup", (e) => {
     if (!isDragging) return;
-    isDragging = false;
-    canvas.classList.remove("is-dragging");
+    isDragging = false; canvas.classList.remove("is-dragging");
     if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
-
-    if (!dragMoved) {
-      handleCanvasTap(e.clientX, e.clientY);
-      return;
-    }
-    if (openedIndex < 0) {
-      if (Math.abs(dragVel) > 0.4) {
-        ringTarget = Math.round(ringTarget + dragVel * 0.12);
-      } else {
-        ringTarget = Math.round(ringTarget);
-      }
-    }
+    if (!dragMoved) { handleTap(e.clientX, e.clientY); return; }
+    if (openedIndex < 0) ringTarget = Math.abs(dragVel) > 0.4 ? Math.round(ringTarget + dragVel * 0.12) : Math.round(ringTarget);
   });
 
   canvas.addEventListener("wheel", (e) => {
     if (canvas.classList.contains("hidden") || e.ctrlKey || openedIndex >= 0) return;
     e.preventDefault();
     const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    const stepPx = (PRINTS[0].w + PRINTS[0].gapPx) || 260;
-    ringTarget += (d * 0.65) / stepPx;
-    clearTimeout(wheelIdleTimer);
-    wheelIdleTimer = setTimeout(() => { ringTarget = Math.round(ringTarget); }, 160);
+    ringTarget += (d * 0.65) / ((PRINTS[0].w + PRINTS[0].gapPx) || 260);
+    clearTimeout(wheelIdle);
+    wheelIdle = setTimeout(() => { ringTarget = Math.round(ringTarget); }, 160);
   }, { passive: false });
 
-  window.addEventListener("keydown", (e) => {
-    if (canvas.classList.contains("hidden")) return;
-    if (openedIndex >= 0) {
-      if (e.key === "Escape") closeCard();
-      return;
-    }
-    if (e.key === "ArrowRight") ringTarget = Math.round(ringTarget) + 1;
-    if (e.key === "ArrowLeft") ringTarget = Math.round(ringTarget) - 1;
-    if (e.key === "ArrowUp") pitchTarget = Math.min(1.42, pitchTarget + 0.21);
-    if (e.key === "ArrowDown") pitchTarget = Math.max(-0.9, pitchTarget - 0.21);
-    if (e.key === "Enter" || e.key === " ") {
-      const frontIdx = ((Math.round(ringPos) % PRINTS.length) + PRINTS.length) % PRINTS.length;
-      openCard(frontIdx);
-    }
-  });
-
-  function handleCanvasTap(cx, cy) {
-    if (openedIndex >= 0 || !lastViewProj) return;
-    let best = -1, bestDepth = 1e9;
+  function handleTap(cx, cy) {
+    if (openedIndex >= 0 || !lastVp) return;
+    let best = -1, bestD = 1e9;
     const curPx = posToPixels(ringPos);
-
     PRINTS.forEach((p, idx) => {
-      let off = p.railPos - curPx;
-      while (off > CIRC / 2) off -= CIRC;
-      while (off < -CIRC / 2) off += CIRC;
-      const angle = off * lastCurvature;
-      if (Math.cos(angle) < 0.25) return;
-
-      const c0 = [Math.sin(angle) / lastCurvature, 0, R - 2 * Math.sin(angle / 2) ** 2 / lastCurvature];
-      const t = [Math.cos(angle), 0, -Math.sin(angle)];
-      const tl = projectPoint(lastViewProj, [c0[0] - t[0] * p.w * 0.5, 0, c0[2] - t[2] * p.w * 0.5]);
-      const br = projectPoint(lastViewProj, [c0[0] + t[0] * p.w * 0.5, -p.h, c0[2] + t[2] * p.w * 0.5]);
-      const minX = Math.min(tl[0], br[0]), maxX = Math.max(tl[0], br[0]);
-      const minY = Math.min(tl[1], br[1]), maxY = Math.max(tl[1], br[1]);
-
-      if (cx >= minX - 10 && cx <= maxX + 10 && cy >= minY - 10 && cy <= maxY + 10) {
-        if (tl[2] < bestDepth) {
-          bestDepth = tl[2];
-          best = idx;
-        }
+      let off = p.railPos - curPx; while (off > CIRC / 2) off -= CIRC; while (off < -CIRC / 2) off += CIRC;
+      const a = off * lastCurv; if (Math.cos(a) < 0.25) return;
+      const c0 = [Math.sin(a) / lastCurv, 0, R - 2 * Math.sin(a / 2) ** 2 / lastCurv];
+      const t = [Math.cos(a), 0, -Math.sin(a)];
+      const tl = project(lastVp, [c0[0] - t[0] * p.w * 0.5, 0, c0[2] - t[2] * p.w * 0.5]);
+      const br = project(lastVp, [c0[0] + t[0] * p.w * 0.5, -p.h, c0[2] + t[2] * p.w * 0.5]);
+      if (cx >= Math.min(tl[0], br[0]) - 10 && cx <= Math.max(tl[0], br[0]) + 10 &&
+          cy >= Math.min(tl[1], br[1]) - 10 && cy <= Math.max(tl[1], br[1]) + 10 && tl[2] < bestD) {
+        bestD = tl[2]; best = idx;
       }
     });
-
     if (best >= 0) openCard(best);
   }
 
   function openCard(idx) {
     openedIndex = idx;
     ringTarget = ringPos + wrapDelta(ringPos, idx);
-    pitchTarget = 0;
-    openTarget = 1;
+    pitchTarget = 0; openTarget = 1;
     if (window.onRingCardOpened) window.onRingCardOpened(PRINTS[idx]);
   }
-
   function closeCard() {
-    openedIndex = -1;
-    openTarget = 0;
-    pitchTarget = 0;
+    openedIndex = -1; openTarget = 0; pitchTarget = 0;
     if (window.onRingCardClosed) window.onRingCardClosed();
   }
 
-  window.ringApi = {
-    resetFrontView: () => { pitchTarget = 0; },
-    closeCard: closeCard,
-    resetMetrics: updateMetrics
-  };
+  window.ringApi = { resetFrontView: () => { pitchTarget = 0; }, closeCard, resetMetrics: updateMetrics };
 
   let lastTime = performance.now();
-  const countEl = document.getElementById("ringCount");
-  const titleEl = document.getElementById("ringTitle");
+  const countEl = document.getElementById("ringCount"), titleEl = document.getElementById("ringTitle");
 
   function frame(now) {
     requestAnimationFrame(frame);
-    if (canvas.classList.contains("hidden")) {
-      lastTime = now;
-      return;
-    }
+    if (canvas.classList.contains("hidden")) { lastTime = now; return; }
 
+    darkVal += (darkTarget - darkVal) * 0.1;
     const rawDt = Math.min(1 / 30, Math.max(1 / 240, (now - lastTime) * 0.001));
     lastTime = now;
-    const steps = 2;
-    const dt = rawDt / steps;
+    const dt = rawDt / 2;
 
-    for (let s = 0; s < steps; s++) {
-      // Turn springs
-      const rate = isDragging ? 35 : 5;
-      ringGoal += (ringTarget - ringGoal) * (1 - Math.exp(-rate * dt));
-      const kSpring = isDragging ? 140 : 30;
-      const wRing = Math.sqrt(kSpring);
-      ringVel += (kSpring * (ringGoal - ringPos) - 2 * wRing * ringVel) * dt;
+    for (let s = 0; s < 2; s++) {
+      ringGoal += (ringTarget - ringGoal) * (1 - Math.exp(-(isDragging ? 35 : 5) * dt));
+      const k = isDragging ? 140 : 30, wR = Math.sqrt(k);
+      ringVel += (k * (ringGoal - ringPos) - 2 * wR * ringVel) * dt;
       ringPos += ringVel * dt;
 
-      // Pitch spring
       pitchGoal += (pitchTarget - pitchGoal) * (1 - Math.exp(-5 * dt));
-      const wP = 5.0;
-      pitchVel += (wP * wP * (pitchGoal - pitch) - 2 * wP * pitchVel) * dt;
+      pitchVel += (25 * (pitchGoal - pitch) - 10 * pitchVel) * dt;
       pitch += pitchVel * dt;
 
-      // Open progress smooth approach
       openP += (openTarget - openP) * (1 - Math.exp(-(openTarget > 0.5 ? 2.4 : 2.1) * dt));
 
-      // Paper physics
       const curPx = posToPixels(ringPos);
-      let dPx = curPx - prevPx;
-      if (dPx > CIRC / 2) dPx -= CIRC;
-      if (dPx < -CIRC / 2) dPx += CIRC;
-      const velPx = dPx / dt;
-      const acc = Math.max(-30000, Math.min(30000, (velPx - prevVelPx) / dt));
-      prevPx = curPx;
-      prevVelPx = velPx;
+      let dPx = curPx - prevPx; if (dPx > CIRC / 2) dPx -= CIRC; if (dPx < -CIRC / 2) dPx += CIRC;
+      const velPx = dPx / dt, acc = Math.max(-30000, Math.min(30000, (velPx - prevVelPx) / dt));
+      prevPx = curPx; prevVelPx = velPx;
       const spin = velPx / R;
 
       PRINTS.forEach((p, idx) => {
         const w = 2 * Math.PI * Math.sqrt(H0 / p.h);
-        p.swayV += (0.85 * acc - w * w * p.sway - 2 * 0.34 * w * p.swayV) * dt;
+        p.swayV += (0.85 * acc - w * w * p.sway - 0.68 * w * p.swayV) * dt;
         p.sway = Math.max(-0.6 * p.h, Math.min(0.6 * p.h, p.sway + p.swayV * dt));
-
-        p.flareV += (spin * spin * R - w * w * p.flare - 2 * 0.7 * w * p.flareV) * dt;
+        p.flareV += (spin * spin * R - w * w * p.flare - 1.4 * w * p.flareV) * dt;
         p.flare = Math.max(0, Math.min(0.8 * p.h, p.flare + p.flareV * dt));
-
-        if (openedIndex >= 0 && idx !== openedIndex) {
-          p.roll += (1 - p.roll) * (1 - Math.exp(-3.8 * dt));
-        } else {
-          p.roll += (0 - p.roll) * (1 - Math.exp(-4.2 * dt));
-        }
+        p.roll += ((openedIndex >= 0 && idx !== openedIndex ? 1 : 0) - p.roll) * (1 - Math.exp(-4 * dt));
       });
     }
 
-    // Update HUD caption
     const frontIdx = ((Math.round(ringPos) % PRINTS.length) + PRINTS.length) % PRINTS.length;
     if (countEl) countEl.textContent = `0${(frontIdx % 5) + 1} / 05`;
     if (titleEl) titleEl.textContent = PRINTS[frontIdx].title;
 
-    // Camera setup
-    const flat = openP * openP;
-    const curvature = (1 - flat) / R;
-    lastCurvature = curvature;
-
-    const effPitch = pitch * (1 - openP);
-    const steep = 1 - Math.cos(effPitch);
-    const fov = (30 * Math.PI) / 180;
-    const D = (H / 2) / Math.tan(fov / 2);
-
-    const openPrint = openedIndex >= 0 ? PRINTS[openedIndex] : PRINTS[frontIdx];
+    const flat = openP * openP, curvature = (1 - flat) / R; lastCurv = curvature;
+    const effPitch = pitch * (1 - openP), steep = 1 - Math.cos(effPitch), fov = Math.PI / 6;
+    const D = (H / 2) / Math.tan(fov / 2), op = openedIndex >= 0 ? PRINTS[openedIndex] : PRINTS[frontIdx];
     const isNarrow = W <= 820 || W / H <= 1.05;
-    const targetZoom = isNarrow
-      ? Math.min((0.30 * H) / openPrint.h, (0.76 * W) / openPrint.w)
-      : Math.max(1, Math.min((0.68 * H) / openPrint.h, (0.40 * W) / openPrint.w));
-    const zoom = 1 + (targetZoom - 1) * openP;
-
+    const tZoom = isNarrow ? Math.min((0.30 * H) / op.h, (0.76 * W) / op.w) : Math.max(1, Math.min((0.68 * H) / op.h, (0.40 * W) / op.w));
+    const zoom = 1 + (tZoom - 1) * openP;
     const baseLift = -H0 * (0.546 - 0.322 * steep);
-    const openTop = isNarrow ? 70 : (H / 2 - zoom * (openPrint.h * 0.5 + 8 * U));
-    const openLift = (openTop - H / 2) / zoom;
-    const lift = baseLift + (openLift - baseLift) * openP;
-
-    const openPan = isNarrow ? 0 : (W / 2 - 0.25 * W) / zoom;
-    const pan = openPan * openP;
+    const openTop = isNarrow ? 70 : (H / 2 - zoom * (op.h * 0.5 + 8 * U));
+    const lift = baseLift + (((openTop - H / 2) / zoom) - baseLift) * openP;
+    const pan = (isNarrow ? 0 : (W / 2 - 0.25 * W) / zoom) * openP;
 
     let baseDist = Math.max(R + D, (2 * R * Math.abs(Math.sin(effPitch)) + H0 * Math.cos(effPitch)) / (0.92 * 2 * Math.tan(fov / 2)));
-    if (W < H) {
-      baseDist = Math.max(baseDist, (2 * R * Math.abs(Math.sin(effPitch))) / (0.92 * 2 * Math.tan(fov / 2) * (W / H)));
-    }
-    const openDist = R + D / zoom;
-    const dist = baseDist + (openDist - baseDist) * openP;
+    if (W < H) baseDist = Math.max(baseDist, (2 * R * Math.abs(Math.sin(effPitch))) / (0.92 * 2 * Math.tan(fov / 2) * (W / H)));
+    const dist = baseDist + ((R + D / zoom) - baseDist) * openP;
 
     const eye = [pan, lift + Math.sin(effPitch) * dist, Math.cos(effPitch) * dist];
-    const target = [pan, lift, 0];
-    const shiftPx = 0.0714 * H0 * (1 - steep) * (1 - openP);
-    const shiftNdc = (2 * shiftPx) / H;
+    const vp = mulMat4(perspective(fov, W / H, 20, 16000, (2 * 0.0714 * H0 * (1 - steep) * (1 - openP)) / H), lookAt(eye, [pan, lift, 0]));
+    lastVp = vp;
 
-    const vp = mulMat4(perspective(fov, W / H, 20, 16000, shiftNdc), lookAt(eye, target));
-    lastViewProj = vp;
+    // Silk Ivory (#f8f3ef) vs Nocturne Plum (#18091a)
+    const bgR = 0.973 + (0.094 - 0.973) * darkVal;
+    const bgG = 0.953 + (0.035 - 0.953) * darkVal;
+    const bgB = 0.937 + (0.102 - 0.937) * darkVal;
 
-    // Render
     gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.clearColor(0.0549, 0.0353, 0.0157, 1.0); // #0e0904
+    gl.clearColor(bgR, bgG, bgB, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.enable(gl.DEPTH_TEST);
-    gl.disable(gl.CULL_FACE);
+    gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
 
     const curPx = posToPixels(ringPos);
-
-    // Draw Prints
-    gl.useProgram(pPrint);
-    gl.bindVertexArray(vaoPrint);
+    gl.useProgram(pPrint); gl.bindVertexArray(vaoPrint);
     gl.uniformMatrix4fv(gl.getUniformLocation(pPrint, "uViewProj"), false, vp);
     gl.uniform1f(gl.getUniformLocation(pPrint, "uCurvature"), curvature);
     gl.uniform1f(gl.getUniformLocation(pPrint, "uRadius"), R);
     gl.uniform3fv(gl.getUniformLocation(pPrint, "uEyePos"), eye);
+    gl.uniform3f(gl.getUniformLocation(pPrint, "uPageCol"), bgR, bgG, bgB);
+    gl.uniform1f(gl.getUniformLocation(pPrint, "uDark"), darkVal);
     gl.uniform1i(gl.getUniformLocation(pPrint, "uTex"), 0);
 
     PRINTS.forEach((p) => {
       if (p.roll >= 0.992) return;
-      let off = p.railPos - curPx;
-      while (off > CIRC / 2) off -= CIRC;
-      while (off < -CIRC / 2) off += CIRC;
-
+      let off = p.railPos - curPx; while (off > CIRC / 2) off -= CIRC; while (off < -CIRC / 2) off += CIRC;
       const dSway = 0.2 * p.h * Math.tanh(p.sway / (0.2 * p.h));
       const dFlare = 0.34 * p.h * Math.tanh(p.flare / (0.34 * p.h));
-      const hem = ((dSway * dSway + dFlare * dFlare) / (2 * p.h)) * 0.7;
-
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, p.texture);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, p.texture);
       gl.uniform1f(gl.getUniformLocation(pPrint, "uCenterOffset"), off);
       gl.uniform1f(gl.getUniformLocation(pPrint, "uWidth"), p.w);
       gl.uniform1f(gl.getUniformLocation(pPrint, "uHeight"), p.h);
       gl.uniform1f(gl.getUniformLocation(pPrint, "uSway"), dSway);
       gl.uniform1f(gl.getUniformLocation(pPrint, "uFlare"), dFlare);
-      gl.uniform1f(gl.getUniformLocation(pPrint, "uHemLift"), hem);
+      gl.uniform1f(gl.getUniformLocation(pPrint, "uHemLift"), ((dSway * dSway + dFlare * dFlare) / (2 * p.h)) * 0.7);
       gl.uniform1f(gl.getUniformLocation(pPrint, "uRoll"), p.roll);
       gl.drawElements(gl.TRIANGLES, idxs.length, gl.UNSIGNED_SHORT, 0);
     });
 
-    // Draw Dotted Rail
-    gl.useProgram(pDot);
-    gl.bindVertexArray(vaoDot);
+    // Dotted Rail + Center Marker
+    gl.useProgram(pDot); gl.bindVertexArray(vaoDot);
     gl.uniformMatrix4fv(gl.getUniformLocation(pDot, "uViewProj"), false, vp);
     gl.uniform1f(gl.getUniformLocation(pDot, "uCurvature"), curvature);
     gl.uniform1f(gl.getUniformLocation(pDot, "uRadius"), R);
     gl.uniform1f(gl.getUniformLocation(pDot, "uSize"), 6.6 * U);
     gl.uniform1f(gl.getUniformLocation(pDot, "uYOffset"), 12.5 * U);
     gl.uniform1f(gl.getUniformLocation(pDot, "uZPush"), 0.0);
-    gl.uniform3f(gl.getUniformLocation(pDot, "uColor"), 0.65, 0.48, 0.25);
+    gl.uniform3f(gl.getUniformLocation(pDot, "uColor"), 0.78 - 0.34 * darkVal, 0.70 - 0.42 * darkVal, 0.76 - 0.32 * darkVal);
 
     const totalDots = Math.round(CIRC / (18 * U));
     for (let i = 0; i < totalDots; i++) {
-      let x = (i / totalDots) * CIRC - curPx;
-      while (x > CIRC / 2) x -= CIRC;
-      while (x < -CIRC / 2) x += CIRC;
+      let x = (i / totalDots) * CIRC - curPx; while (x > CIRC / 2) x -= CIRC; while (x < -CIRC / 2) x += CIRC;
       gl.uniform1f(gl.getUniformLocation(pDot, "uX"), x);
       gl.drawArrays(gl.TRIANGLE_FAN, 0, 12);
     }
 
-    // Center Front Square Marker
     if (openP < 0.8) {
       gl.bindVertexArray(vaoSq);
       gl.uniform1f(gl.getUniformLocation(pDot, "uX"), 0.0);
       gl.uniform1f(gl.getUniformLocation(pDot, "uSize"), 16 * U);
       gl.uniform1f(gl.getUniformLocation(pDot, "uZPush"), 1.5);
-      gl.uniform3f(gl.getUniformLocation(pDot, "uColor"), 0.97, 0.90, 0.77);
+      gl.uniform3f(gl.getUniformLocation(pDot, "uColor"), 0.21 + 0.76 * darkVal, 0.06 + 0.88 * darkVal, 0.21 + 0.75 * darkVal);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
       gl.uniform1f(gl.getUniformLocation(pDot, "uSize"), 9 * U);
       gl.uniform1f(gl.getUniformLocation(pDot, "uZPush"), 2.5);
-      gl.uniform3f(gl.getUniformLocation(pDot, "uColor"), 0.0549, 0.0353, 0.0157);
+      gl.uniform3f(gl.getUniformLocation(pDot, "uColor"), bgR, bgG, bgB);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
   }
-
   requestAnimationFrame(frame);
 })();
