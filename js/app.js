@@ -3,7 +3,6 @@
   setTimeout(() => nav.classList.add("is-visible"), 70);
   document.getElementById("senderNameText").textContent = NEW_YEAR_CONFIG.senderName;
 
-  // Scramble Load Intro
   const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   document.querySelectorAll(".scramble").forEach((el) => {
     const target = el.dataset.text || el.textContent;
@@ -27,10 +26,10 @@
     requestAnimationFrame(tick);
   });
 
-  // Liquid Drop Theme Flood (Ivory <-> Nocturne)
+  // Liquid Drop Theme Flood (Nocturne <-> Ivory)
   const themeBtn = document.getElementById("themeToggleBtn");
   const liquidDrop = document.getElementById("liquidDrop");
-  let isDark = false;
+  let isDark = true;
   let themeBusy = false;
 
   themeBtn.addEventListener("click", () => {
@@ -42,7 +41,7 @@
 
     isDark = !isDark;
     themeBtn.textContent = isDark ? "IVORY" : "NOCTURNE";
-    liquidDrop.style.background = isDark ? "#18091a" : "#f8f3ef";
+    liquidDrop.style.background = isDark ? "#130816" : "#f8f3ef";
     liquidDrop.style.transition = "none";
     liquidDrop.style.clipPath = `circle(0px at ${cx}px ${cy}px)`;
     liquidDrop.offsetHeight;
@@ -144,7 +143,6 @@
     });
   }
 
-  // Stage 1: Prologue
   const visitorInput = document.getElementById("visitorName");
   function openForVisitor(rawName) {
     const clean = (rawName || "").trim().replace(/\s+/g, " ") || "Mere Khaas Dost";
@@ -175,7 +173,6 @@
   visitorInput.addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("openSurpriseBtn").click(); });
   document.getElementById("quickSkipBtn").addEventListener("click", () => openForVisitor("Mere Khaas Dost"));
 
-  // Stage 1 -> Stage 2: 3D Ring
   function enterRing() {
     document.getElementById("stage1").classList.add("hidden");
     document.getElementById("stage4").classList.add("hidden");
@@ -191,7 +188,6 @@
   document.getElementById("backFromDashBtn").addEventListener("click", enterRing);
   frontViewBtn.addEventListener("click", () => { if (window.ringApi) window.ringApi.resetFrontView(); });
 
-  // Ambient Generative Light Film (when no .mp4 reel is present)
   let filmAnimId = null;
   function startAmbientFilm() {
     const c = document.getElementById("ambientFilmCanvas");
@@ -220,7 +216,6 @@
     draw();
   }
 
-  // Stage 2 -> Stage 3: Print Opened
   window.onRingCardOpened = function (print) {
     const mood = print.moodId;
     const data = MOOD_DATA[mood];
@@ -291,7 +286,6 @@
     confirm.classList.remove("hidden");
   });
 
-  // Stage 3 -> Stage 4: 2027 Atelier Finale
   document.getElementById("toStage4Btn").addEventListener("click", () => {
     cancelAnimationFrame(filmAnimId);
     document.getElementById("reelVideo").pause();
@@ -338,7 +332,6 @@
     if (window.triggerFibrePulse) window.triggerFibrePulse();
   });
 
-  // Minimalist Canvas Light Study Game (Zero emojis!)
   let gameLoop = null, gameTimerInt = null;
   document.getElementById("startGameBtn").addEventListener("click", () => {
     const c = document.getElementById("lightGameCanvas");
@@ -360,7 +353,7 @@
       const y = ((clientY - rect.top) / rect.height) * c.height;
       for (let i = motes.length - 1; i >= 0; i--) {
         const m = motes[i];
-        if (Math.hypot(x - m.x, y - m.y) <= m.r + 16) {
+        if (Math.hypot(x - m.x, y - m.y) <= m.r + 18) {
           score = Math.max(0, score + (m.gold ? 10 : -5));
           document.getElementById("gameScore").textContent = score;
           motes.splice(i, 1);
@@ -420,7 +413,6 @@
     }, 1000);
   });
 
-  // Sky Vow
   document.getElementById("sendLanternBtn").addEventListener("click", () => {
     const input = document.getElementById("wishInput");
     const wish = input.value.trim();
@@ -435,13 +427,12 @@
     setTimeout(() => el.remove(), 6600);
   });
 
-  // Download Gallery Keepsake Print (1080x1350)
   document.getElementById("downloadCardBtn").addEventListener("click", () => {
     const c = document.createElement("canvas");
     c.width = 1080; c.height = 1350;
     const ctx = c.getContext("2d");
 
-    ctx.fillStyle = isDark ? "#18091a" : "#f8f3ef";
+    ctx.fillStyle = isDark ? "#130816" : "#f8f3ef";
     ctx.fillRect(0, 0, 1080, 1350);
 
     const ink = isDark ? "#f7f1f6" : "#361035";
