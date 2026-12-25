@@ -35,7 +35,6 @@
       </nav>
 
       <div class="nav-controls">
-        <button type="button" id="frontViewBtn" class="ctrl-link hidden">FRONT VIEW</button>
         <button type="button" id="themeToggleBtn" class="ctrl-link">IVORY</button>
       </div>
     </header>
@@ -125,12 +124,19 @@
           <span class="eyebrow-ring"></span>
           <span>RING I · 2026 IN RETROSPECT</span>
         </span>
-        <p>Ungli se ring ghuma kar plate chuno, aur andar jaane ke liye plate par tap karo.</p>
+        <p>Swipe left or right to turn the ring, then tap the front card to open.</p>
       </div>
 
-      <div class="ring-caption">
-        <span class="cap-count" id="ringCount">01 / 05</span>
-        <span class="cap-title" id="ringTitle">DEAR ZINDAGI</span>
+      <div class="ring-bottom-bar">
+        <button type="button" class="btn-primary ring-open-btn" id="openFrontPlateBtn">
+          <span id="openBtnText">OPEN DEAR ZINDAGI</span>
+          <span class="btn-dot">→</span>
+        </button>
+
+        <div class="ring-caption">
+          <span class="cap-count" id="ringCount">01 / 05</span>
+          <span class="cap-title" id="ringTitle">DEAR ZINDAGI</span>
+        </div>
       </div>
     </div>
 
@@ -149,7 +155,7 @@
         </div>
 
         <div class="film-frame">
-          <video id="reelVideo" playsinline controls class="hidden"></video>
+          <video id="reelVideo" playsinline webkit-playsinline controls preload="auto" class="hidden"></video>
           <canvas id="ambientFilmCanvas"></canvas>
           <span class="film-watermark" id="filmLabel">PLATE 01 · DEAR ZINDAGI</span>
           <button type="button" id="soundToggleBtn" class="film-sound-btn hidden">MUTE</button>
