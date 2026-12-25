@@ -5,11 +5,11 @@
   if (!gl) return;
 
   const MOOD_DEFS = [
-    { id: "heartbreak", num: "01", title: "FRACTURE", sub: "Dard-e-Dil & Silence", c1: "#3a1b2e", c2: "#160a14", border: true, style: "rain" },
-    { id: "debt",       num: "02", title: "WEIGHT",   sub: "Karz, Struggle & Patience", c1: "#23253a", c2: "#0e101c", border: false, style: "lines" },
-    { id: "mixed",      num: "03", title: "EQUINOX",  sub: "Dhoop & Chhaon", c1: "#332519", c2: "#17100a", border: false, style: "split" },
-    { id: "love",       num: "04", title: "DEVOTION", sub: "Naye Rishte & Sukoon", c1: "#4a192c", c2: "#1c0911", border: true, style: "eclipse" },
-    { id: "blessing",   num: "05", title: "GRACE",    sub: "Barkat, Asani & Shukar", c1: "#3f2e12", c2: "#181105", border: false, style: "horizon" }
+    { id: "heartbreak", num: "01", title: "DEAR ZINDAGI", sub: "2026 · Ek Khamosh Khat", c1: "#3a1b2e", c2: "#160a14", border: true, style: "rain" },
+    { id: "debt",       num: "02", title: "WEIGHT",       sub: "Karz, Struggle & Patience", c1: "#23253a", c2: "#0e101c", border: false, style: "lines" },
+    { id: "mixed",      num: "03", title: "EQUINOX",      sub: "Dhoop & Chhaon", c1: "#332519", c2: "#17100a", border: false, style: "split" },
+    { id: "love",       num: "04", title: "DEVOTION",     sub: "Naye Rishte & Sukoon", c1: "#4a192c", c2: "#1c0911", border: true, style: "eclipse" },
+    { id: "blessing",   num: "05", title: "GRACE",        sub: "Barkat, Asani & Shukar", c1: "#3f2e12", c2: "#181105", border: false, style: "horizon" }
   ];
 
   const PRINTS = [];
@@ -17,10 +17,11 @@
     const m = MOOD_DEFS[i % 5];
     PRINTS.push({
       index: i, ...m,
-      baseW: [222, 260, 232, 248, 266][i % 5],
-      baseH: [340, 388, 344, 374, 384][i % 5],
-      gap: 48,
+      baseW: [228, 250, 232, 246, 256][i % 5],
+      baseH: [348, 378, 344, 370, 380][i % 5],
+      gap: 54,
       sway: 0, swayV: 0, flare: 0, flareV: 0, roll: 0,
+      scale: 1, focus: 1,
       texture: null
     });
   }
@@ -81,7 +82,7 @@
       ctx.beginPath(); ctx.moveTo(pad, 460); ctx.lineTo(pad + pw, 460); ctx.stroke();
     }
 
-    ctx.fillStyle = "rgba(247, 230, 196, 0.72)";
+    ctx.fillStyle = "rgba(247, 230, 196, 0.75)";
     ctx.font = "600 18px Geist, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(`PLATE ${p.num}`, 256, pad + 64);
@@ -90,9 +91,9 @@
     ctx.font = "700 34px Geist, sans-serif";
     ctx.fillText(p.title, 256, pad + ph - 96);
 
-    ctx.fillStyle = "rgba(245, 244, 247, 0.74)";
-    ctx.font = "500 18px Geist, sans-serif";
-    ctx.fillText(p.sub.toUpperCase(), 256, pad + ph - 58);
+    ctx.fillStyle = "rgba(245, 244, 247, 0.76)";
+    ctx.font = "500 17px Geist, sans-serif";
+    ctx.fillText(p.sub.toUpperCase(), 256, pad + ph - 56);
     ctx.restore();
 
     const tex = gl.createTexture();
@@ -152,14 +153,14 @@
     in vec3 vNormal, vWorldPos;
     uniform sampler2D uTex;
     uniform vec3 uEyePos, uPageCol;
-    uniform float uRoll, uDark;
+    uniform float uRoll, uDark, uFocus;
     out vec4 fragColor;
     void main() {
       if (vUv.y > 1.0 - uRoll) discard;
       bool isFront = dot(vNormal, normalize(uEyePos - vWorldPos)) >= 0.0;
       vec2 uv = isFront ? vUv : vec2(1.0 - vUv.x, vUv.y);
       vec3 col = texture(uTex, uv).rgb;
-      col *= 0.90 + 0.12 * dot(isFront ? vNormal : -vNormal, normalize(vec3(-0.45, 0.35, 0.82)));
+      col *= (0.90 + 0.12 * dot(isFront ? vNormal : -vNormal, normalize(vec3(-0.45, 0.35, 0.82)))) * uFocus;
       if (!isFront) {
         float mixAmt = mix(0.68, 0.34, uDark);
         col = mix(col, uPageCol, mixAmt);
@@ -275,11 +276,12 @@
     return PRINTS[i0].railPos + d * (wr - i0);
   }
 
-  let ringTarget = 2, ringGoal = 2, ringPos = 2, ringVel = 0;
+  // Starts resting on Plate 01 (DEAR ZINDAGI)
+  let ringTarget = 0, ringGoal = 0, ringPos = 0, ringVel = 0;
   let pitchTarget = 0, pitchGoal = 0, pitch = 0, pitchVel = 0;
   let openP = 0, openTarget = 0, openedIndex = -1;
   let isDragging = false, dragMoved = false, startX = 0, startY = 0, startPos = 0, startPitch = 0, dragVel = 0;
-  let wheelIdle = null, prevPx = posToPixels(2), prevVelPx = 0, lastVp = null, lastCurv = 0;
+  let wheelIdle = null, prevPx = posToPixels(0), prevVelPx = 0, lastVp = null, lastCurv = 0;
   let darkVal = 1, darkTarget = 1;
 
   window.setRingDark = (isDark) => { darkTarget = isDark ? 1 : 0; };
@@ -351,10 +353,11 @@
     PRINTS.forEach((p, idx) => {
       let off = p.railPos - curPx; while (off > CIRC / 2) off -= CIRC; while (off < -CIRC / 2) off += CIRC;
       const a = off * lastCurv; if (Math.cos(a) < 0.25) return;
+      const sw = p.w * p.scale, sh = p.h * p.scale;
       const c0 = [Math.sin(a) / lastCurv, 0, R - 2 * Math.sin(a / 2) ** 2 / lastCurv];
       const t = [Math.cos(a), 0, -Math.sin(a)];
-      const tl = project(lastVp, [c0[0] - t[0] * p.w * 0.5, 0, c0[2] - t[2] * p.w * 0.5]);
-      const br = project(lastVp, [c0[0] + t[0] * p.w * 0.5, -p.h, c0[2] + t[2] * p.w * 0.5]);
+      const tl = project(lastVp, [c0[0] - t[0] * sw * 0.5, 0, c0[2] - t[2] * sw * 0.5]);
+      const br = project(lastVp, [c0[0] + t[0] * sw * 0.5, -sh, c0[2] + t[2] * sw * 0.5]);
       if (cx >= Math.min(tl[0], br[0]) - 10 && cx <= Math.max(tl[0], br[0]) + 10 &&
           cy >= Math.min(tl[1], br[1]) - 10 && cy <= Math.max(tl[1], br[1]) + 10 && tl[2] < bestD) {
         bestD = tl[2]; best = idx;
@@ -439,7 +442,6 @@
     const vp = mulMat4(perspective(fov, W / H, 20, 16000, (2 * 0.0714 * H0 * (1 - steep) * (1 - openP)) / H), lookAt(eye, [pan, lift, 0]));
     lastVp = vp;
 
-    // Silk Ivory (#f8f3ef) vs Rich Nocturne Velvet (#130816)
     const bgR = 0.973 + (0.075 - 0.973) * darkVal;
     const bgG = 0.953 + (0.031 - 0.953) * darkVal;
     const bgB = 0.937 + (0.086 - 0.937) * darkVal;
@@ -462,16 +464,27 @@
     PRINTS.forEach((p) => {
       if (p.roll >= 0.992) return;
       let off = p.railPos - curPx; while (off > CIRC / 2) off -= CIRC; while (off < -CIRC / 2) off += CIRC;
-      const dSway = 0.2 * p.h * Math.tanh(p.sway / (0.2 * p.h));
-      const dFlare = 0.34 * p.h * Math.tanh(p.flare / (0.34 * p.h));
+
+      // Front card grows larger (1.16x), others stay smaller (0.74x)
+      const angle = off * curvature;
+      const frontness = Math.pow(Math.max(0, Math.cos(angle)), 5.0);
+      const ringScale = 0.74 + 0.42 * frontness;
+      p.scale = ringScale + (1.0 - ringScale) * openP;
+      p.focus = (0.72 + 0.28 * frontness) + (1.0 - (0.72 + 0.28 * frontness)) * openP;
+
+      const sw = p.w * p.scale, sh = p.h * p.scale;
+      const dSway = 0.2 * sh * Math.tanh(p.sway / (0.2 * sh));
+      const dFlare = 0.34 * sh * Math.tanh(p.flare / (0.34 * sh));
+
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, p.texture);
       gl.uniform1f(gl.getUniformLocation(pPrint, "uCenterOffset"), off);
-      gl.uniform1f(gl.getUniformLocation(pPrint, "uWidth"), p.w);
-      gl.uniform1f(gl.getUniformLocation(pPrint, "uHeight"), p.h);
+      gl.uniform1f(gl.getUniformLocation(pPrint, "uWidth"), sw);
+      gl.uniform1f(gl.getUniformLocation(pPrint, "uHeight"), sh);
       gl.uniform1f(gl.getUniformLocation(pPrint, "uSway"), dSway);
       gl.uniform1f(gl.getUniformLocation(pPrint, "uFlare"), dFlare);
-      gl.uniform1f(gl.getUniformLocation(pPrint, "uHemLift"), ((dSway * dSway + dFlare * dFlare) / (2 * p.h)) * 0.7);
+      gl.uniform1f(gl.getUniformLocation(pPrint, "uHemLift"), ((dSway * dSway + dFlare * dFlare) / (2 * sh)) * 0.7);
       gl.uniform1f(gl.getUniformLocation(pPrint, "uRoll"), p.roll);
+      gl.uniform1f(gl.getUniformLocation(pPrint, "uFocus"), p.focus);
       gl.drawElements(gl.TRIANGLES, idxs.length, gl.UNSIGNED_SHORT, 0);
     });
 
