@@ -29,9 +29,9 @@
 
       <nav class="nav-steps" aria-label="Chapters">
         <span data-step="1" class="is-active">01 · PROLOGUE</span>
-        <span data-step="2">02 · ARCHIVE</span>
-        <span data-step="3">03 · REFLECTION</span>
-        <span data-step="4">04 · HORIZON</span>
+        <span data-step="2">02 · 2026 RING</span>
+        <span data-step="3">03 · PLATE</span>
+        <span data-step="4">04 · 2027 RING</span>
       </nav>
 
       <div class="nav-controls">
@@ -123,31 +123,36 @@
       <div class="ring-lead">
         <span class="eyebrow" style="margin-bottom: 6px;">
           <span class="eyebrow-ring"></span>
-          <span>CHAPTER II · 2026 IN RETROSPECT</span>
+          <span>RING I · 2026 IN RETROSPECT</span>
         </span>
-        <p>Swipe or scroll the ring to choose how 2026 felt for you. Tap a print to open.</p>
+        <p>Ungli se ring ghuma kar plate chuno, aur andar jaane ke liye plate par tap karo.</p>
       </div>
 
       <div class="ring-caption">
         <span class="cap-count" id="ringCount">01 / 05</span>
-        <span class="cap-title" id="ringTitle">FRACTURE</span>
+        <span class="cap-title" id="ringTitle">DEAR ZINDAGI</span>
       </div>
     </div>
 
     <!-- =====================================
-         CHAPTER 3: OPENED PRINT & URDU SHER
+         CHAPTER 3: OPENED PLATE (VIDEO + SHER + NOTE + BACK)
          ===================================== -->
     <section class="stage-view project-panel hidden" id="stage3">
       <div class="project-sheet">
-        <div class="sheet-header">
+        <div class="sheet-topbar">
+          <button type="button" class="ctrl-link" id="backToRingTopBtn">← BACK TO RING</button>
           <span class="sheet-index" id="stage3Index">NO 01 / 05</span>
-          <h2 class="sheet-title" id="stage3Title">Fracture · Dil Toota</h2>
+        </div>
+
+        <div class="sheet-header">
+          <h2 class="sheet-title" id="stage3Title">DEAR ZINDAGI</h2>
         </div>
 
         <div class="film-frame">
           <video id="reelVideo" playsinline controls class="hidden"></video>
           <canvas id="ambientFilmCanvas"></canvas>
-          <span class="film-watermark" id="filmLabel">REEL · STUDY 01</span>
+          <span class="film-watermark" id="filmLabel">PLATE 01 · DEAR ZINDAGI</span>
+          <button type="button" id="soundToggleBtn" class="film-sound-btn hidden">MUTE</button>
         </div>
 
         <div class="sher-plaque">
@@ -163,10 +168,10 @@
         <p class="reflection-copy" id="hopeOrJoyMsg"></p>
 
         <div class="thought-release">
-          <label id="releaseLabel" for="burdenInput">Leave one weight of 2026 behind:</label>
+          <label id="releaseLabel" for="burdenInput">2026 ki Zindagi ke naam apni ek line likho:</label>
           <div class="thought-row">
             <input type="text" id="burdenInput" placeholder="Write a quiet line..." maxlength="90" />
-            <button type="button" class="ctrl-btn" id="releaseBurdenBtn">RELEASE</button>
+            <button type="button" class="ctrl-btn" id="releaseBurdenBtn">SEAL IN 2026</button>
           </div>
           <p id="releaseConfirm" class="release-status hidden"></p>
         </div>
@@ -176,7 +181,7 @@
             <span>ENTER 2027</span>
             <span class="btn-dot">→</span>
           </button>
-          <button type="button" class="ctrl-link" id="backToRingBtn">RETURN TO PRINTS</button>
+          <button type="button" class="ctrl-link" id="backToRingBtn">← BACK TO PRINTS</button>
         </div>
       </div>
     </section>
@@ -190,7 +195,7 @@
           <div class="aside-head">
             <span class="note-kicker">EDITION 2027</span>
             <h3 id="dashVisitorName">Guest</h3>
-            <small id="dashMoodBadge">Equinox</small>
+            <small id="dashMoodBadge">DEAR ZINDAGI</small>
           </div>
 
           <nav class="aside-nav" id="dashTabs">
@@ -200,7 +205,7 @@
             <button type="button" class="aside-tab" data-tab="gift">04 · Keepsake</button>
           </nav>
 
-          <button type="button" class="ctrl-link aside-back" id="backFromDashBtn">← REVISIT ARCHIVE</button>
+          <button type="button" class="ctrl-link aside-back" id="backFromDashBtn">← REVISIT 2026 RING</button>
         </aside>
 
         <div class="atelier-main">
