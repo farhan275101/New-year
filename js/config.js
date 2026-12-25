@@ -1,10 +1,11 @@
-const PROJECT_CONFIG = {
-  // Yahan apna naam likho:
+const NEW_YEAR_CONFIG = {
+  // Apna naam yahan likho:
   senderName: "Tumhara Apna",
+  navPillText: "NEW YEAR 2027",
 
-  // Agar kisi khas insaan ke liye koi extra line dikhani ho (Naam small letters mein likho):
+  // Agar kisi khas insaan ke liye extra secret line dikhani ho (small letters mein naam likho):
   secretVipNotes: {
-    "rahul": "Bhai tere bina toh saal adhura lagta hai, 2027 mein aur bhi zyada masti karni hai!",
-    "priya": "Tumhari muskurahat aur positivity sach mein sabse alag hai. Hamesha aise hi khush rehna!"
+    "rahul": "Bhai tere bina yeh saal adhura tha, 2027 mein aur bhi badi yaadein banani hain!",
+    "priya": "Tumhari muskurahat aur saath sabse khaas hai. 2027 tumhe woh har khushi de jo tum chahti ho!"
   }
 };
