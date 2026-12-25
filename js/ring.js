@@ -22,9 +22,9 @@
     const m = MOOD_DEFS[i % 5];
     PRINTS.push({
       index: i, ...m,
-      baseW: [248, 250, 236, 246, 256][i % 5],
-      baseH: [368, 376, 350, 368, 378][i % 5],
-      gap: 64,
+      baseW: [194, 198, 188, 196, 202][i % 5],
+      baseH: [292, 304, 284, 298, 306][i % 5],
+      gap: 40,
       sway: 0, swayV: 0, flare: 0, flareV: 0, roll: 0,
       scale: 1, focus: 1,
       texture: null
@@ -45,7 +45,6 @@
   }
 
   function paintPrintCanvas(p, loadedImg) {
-    // Ultra-HD 1024 x 1536 canvas
     const W = 1024, H = 1536;
     const c = document.createElement("canvas");
     c.width = W; c.height = H;
@@ -65,7 +64,6 @@
     ctx.clip();
 
     if (loadedImg) {
-      // Cover-crop Ultra-HD photo cleanly without stretching
       const scale = Math.max(pw / loadedImg.width, ph / loadedImg.height);
       const dw = loadedImg.width * scale;
       const dh = loadedImg.height * scale;
@@ -73,10 +71,9 @@
       const dy = pad + (ph - dh) * 0.5;
       ctx.drawImage(loadedImg, dx, dy, dw, dh);
 
-      // Subtle warm editorial bottom vignette so DEAR ZINDAGI stays ultra crisp
       const vig = ctx.createLinearGradient(0, pad + ph * 0.48, 0, pad + ph);
       vig.addColorStop(0, "rgba(18, 8, 16, 0)");
-      vig.addColorStop(1, "rgba(18, 8, 16, 0.82)");
+      vig.addColorStop(1, "rgba(18, 8, 16, 0.84)");
       ctx.fillStyle = vig;
       ctx.fillRect(pad, pad, pw, ph);
     } else {
@@ -88,7 +85,6 @@
 
       ctx.strokeStyle = "rgba(247, 230, 196, 0.35)";
       if (p.style === "sunset") {
-        // Warm golden sunset lake fallback before images/plate1.jpg loads
         const sky = ctx.createLinearGradient(0, pad, 0, pad + ph * 0.68);
         sky.addColorStop(0, "#7c4b52");
         sky.addColorStop(0.55, "#e08e45");
@@ -135,7 +131,6 @@
       }
     }
 
-    // Ultra-HD Editorial Typography
     ctx.textAlign = "center";
     ctx.fillStyle = "rgba(255, 245, 228, 0.9)";
     ctx.font = "600 34px Geist, sans-serif";
@@ -156,7 +151,6 @@
   function initPrintTexture(p) {
     const tex = gl.createTexture();
     uploadTexture(tex, paintPrintCanvas(p, null));
-
     if (p.img) {
       const img = new Image();
       img.crossOrigin = "anonymous";
@@ -222,7 +216,7 @@
       vec3 col = texture(uTex, uv).rgb;
       col *= (0.90 + 0.12 * dot(isFront ? vNormal : -vNormal, normalize(vec3(-0.45, 0.35, 0.82)))) * uFocus;
       if (!isFront) {
-        float mixAmt = mix(0.68, 0.34, uDark);
+        float mixAmt = mix(0.68, 0.38, uDark);
         col = mix(col, uPageCol, mixAmt);
       }
       fragColor = vec4(col, 1.0);
@@ -312,20 +306,21 @@
     return [(x / w * 0.5 + 0.5) * W, (0.5 - y / w * 0.5) * H, w];
   }
 
-  let W = window.innerWidth, H = window.innerHeight, S = 1, H0 = 504, U = 1, R = 700, CIRC = 4400;
+  let W = window.innerWidth, H = window.innerHeight, S = 1, H0 = 504, U = 1, R = 420, CIRC = 2640;
   function updateMetrics() {
     W = window.innerWidth; H = window.innerHeight;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.max(1, Math.floor(W * dpr));
     canvas.height = Math.max(1, Math.floor(H * dpr));
-    // Larger scale so cards appear bold & grand on both phone and desktop
+
+    // Proportioned so the circular 3D ring + side cards stay clearly visible around the larger front card
     S = (W / H <= 1.05)
-      ? Math.min(0.60 * H / 504, W / 320)
-      : Math.min(W / 1080, Math.min(0.62 * H, Math.max(580, 0.34 * W)) / 504);
+      ? Math.min(0.48 * H / 504, W / 410)
+      : Math.min(W / 1140, Math.min(0.58 * H, Math.max(560, 0.32 * W)) / 504);
     H0 = 504 * S; U = Math.max(S, 0.72);
     let total = 0;
     PRINTS.forEach((p) => { p.w = p.baseW * S; p.h = p.baseH * S; p.gapPx = p.gap * S; p.railPos = total + p.w * 0.5; total += p.w + p.gapPx; });
-    CIRC = Math.max(total, 2 * Math.PI * 440 * S);
+    CIRC = Math.max(total, 2 * Math.PI * 350 * S);
     R = CIRC / (2 * Math.PI);
   }
   window.addEventListener("resize", updateMetrics);
@@ -337,7 +332,6 @@
     return PRINTS[i0].railPos + d * (wr - i0);
   }
 
-  // Ring fixed level (no pitch tilt); starts on Plate 01 (DEAR ZINDAGI)
   let ringTarget = 0, ringGoal = 0, ringPos = 0, ringVel = 0;
   let openP = 0, openTarget = 0, openedIndex = -1;
   let isDragging = false, dragMoved = false, startX = 0, startY = 0, startPos = 0, dragVel = 0;
@@ -362,10 +356,9 @@
   canvas.addEventListener("pointermove", (e) => {
     if (!isDragging) return;
     const dx = e.clientX - startX, dy = e.clientY - startY;
-    // Generous 18px tap tolerance so mobile taps always open reliably
     if (Math.hypot(dx, dy) > 18) { dragMoved = true; canvas.classList.add("is-dragging"); }
     if (!dragMoved || openedIndex >= 0) return;
-    const stepPx = (PRINTS[0].w + PRINTS[0].gapPx) || 260;
+    const stepPx = (PRINTS[0].w + PRINTS[0].gapPx) || 210;
     const nt = startPos - dx / stepPx;
     dragVel = (nt - ringTarget) * 30;
     ringTarget = ringGoal = nt;
@@ -383,7 +376,7 @@
     if (canvas.classList.contains("hidden") || e.ctrlKey || openedIndex >= 0) return;
     e.preventDefault();
     const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    ringTarget += (d * 0.65) / ((PRINTS[0].w + PRINTS[0].gapPx) || 260);
+    ringTarget += (d * 0.65) / ((PRINTS[0].w + PRINTS[0].gapPx) || 210);
     clearTimeout(wheelIdle);
     wheelIdle = setTimeout(() => { ringTarget = Math.round(ringTarget); }, 160);
   }, { passive: false });
@@ -484,21 +477,24 @@
     if (titleEl) titleEl.textContent = PRINTS[frontIdx].title;
     if (openBtnText) openBtnText.textContent = `OPEN ${PRINTS[frontIdx].title}`;
 
-    // Fixed level camera in one steady place
+    // Fixed steady 11.5 deg 3D gallery angle so the whole circular ring is clearly seen in one fixed place
     const flat = openP * openP, curvature = (1 - flat) / R; lastCurv = curvature;
+    const fixedPitch = 0.20 * (1 - openP);
     const fov = Math.PI / 6;
     const D = (H / 2) / Math.tan(fov / 2), op = openedIndex >= 0 ? PRINTS[openedIndex] : PRINTS[frontIdx];
     const isNarrow = W <= 820 || W / H <= 1.05;
     const tZoom = isNarrow ? Math.min((0.26 * H) / op.h, (0.72 * W) / op.w) : Math.max(1, Math.min((0.68 * H) / op.h, (0.38 * W) / op.w));
     const zoom = 1 + (tZoom - 1) * openP;
-    const baseLift = -H0 * 0.56;
+
+    const baseLift = -H0 * 0.44;
     const openTop = isNarrow ? 68 : (H / 2 - zoom * (op.h * 0.5 + 8 * U));
     const lift = baseLift + (((openTop - H / 2) / zoom) - baseLift) * openP;
     const pan = (isNarrow ? 0 : (W / 2 - 0.25 * W) / zoom) * openP;
-    const dist = (R + D) + ((R + D / zoom) - (R + D)) * openP;
+    const baseDist = R + D * 1.12;
+    const dist = baseDist + ((R + D / zoom) - baseDist) * openP;
 
-    const eye = [pan, lift, dist];
-    const vp = mulMat4(perspective(fov, W / H, 20, 16000, (2 * 0.055 * H0 * (1 - openP)) / H), lookAt(eye, [pan, lift, 0]));
+    const eye = [pan, lift + Math.sin(fixedPitch) * dist, Math.cos(fixedPitch) * dist];
+    const vp = mulMat4(perspective(fov, W / H, 20, 16000, (2 * 0.04 * H0 * (1 - openP)) / H), lookAt(eye, [pan, lift, 0]));
     lastVp = vp;
 
     const bgR = 0.973 + (0.075 - 0.973) * darkVal;
@@ -524,10 +520,10 @@
       if (p.roll >= 0.992) return;
       let off = p.railPos - curPx; while (off > CIRC / 2) off -= CIRC; while (off < -CIRC / 2) off += CIRC;
 
-      // Front card grows large (1.24x), side/back cards stay smaller (0.68x)
+      // Front card grows larger (1.26x), others stay smaller (0.72x)
       const angle = off * curvature;
-      const frontness = Math.pow(Math.max(0, Math.cos(angle)), 5.0);
-      const ringScale = 0.68 + 0.56 * frontness;
+      const frontness = Math.pow(Math.max(0, Math.cos(angle)), 4.5);
+      const ringScale = 0.72 + 0.54 * frontness;
       p.scale = ringScale + (1.0 - ringScale) * openP;
       p.focus = (0.72 + 0.28 * frontness) + (1.0 - (0.72 + 0.28 * frontness)) * openP;
 
@@ -551,8 +547,8 @@
     gl.uniformMatrix4fv(gl.getUniformLocation(pDot, "uViewProj"), false, vp);
     gl.uniform1f(gl.getUniformLocation(pDot, "uCurvature"), curvature);
     gl.uniform1f(gl.getUniformLocation(pDot, "uRadius"), R);
-    gl.uniform1f(gl.getUniformLocation(pDot, "uSize"), 6.6 * U);
-    gl.uniform1f(gl.getUniformLocation(pDot, "uYOffset"), 12.5 * U);
+    gl.uniform1f(gl.getUniformLocation(pDot, "uSize"), 6.2 * U);
+    gl.uniform1f(gl.getUniformLocation(pDot, "uYOffset"), 12.0 * U);
     gl.uniform1f(gl.getUniformLocation(pDot, "uZPush"), 0.0);
     gl.uniform3f(gl.getUniformLocation(pDot, "uColor"), 0.78 - 0.34 * darkVal, 0.70 - 0.42 * darkVal, 0.76 - 0.32 * darkVal);
 
@@ -566,12 +562,12 @@
     if (openP < 0.8) {
       gl.bindVertexArray(vaoSq);
       gl.uniform1f(gl.getUniformLocation(pDot, "uX"), 0.0);
-      gl.uniform1f(gl.getUniformLocation(pDot, "uSize"), 16 * U);
+      gl.uniform1f(gl.getUniformLocation(pDot, "uSize"), 15 * U);
       gl.uniform1f(gl.getUniformLocation(pDot, "uZPush"), 1.5);
       gl.uniform3f(gl.getUniformLocation(pDot, "uColor"), 0.21 + 0.76 * darkVal, 0.06 + 0.88 * darkVal, 0.21 + 0.75 * darkVal);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-      gl.uniform1f(gl.getUniformLocation(pDot, "uSize"), 9 * U);
+      gl.uniform1f(gl.getUniformLocation(pDot, "uSize"), 8.5 * U);
       gl.uniform1f(gl.getUniformLocation(pDot, "uZPush"), 2.5);
       gl.uniform3f(gl.getUniformLocation(pDot, "uColor"), bgR, bgG, bgB);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
