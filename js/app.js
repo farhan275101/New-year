@@ -1,9 +1,20 @@
 (function () {
-  const nav = document.getElementById("mainNav");
+  const byId = (id) => document.getElementById(id);
+  const setText = (id, val) => { const el = byId(id); if (el) el.textContent = val; };
+  const show = (id) => { const el = byId(id); if (el) el.classList.remove("hidden"); };
+  const hide = (id) => { const el = byId(id); if (el) el.classList.add("hidden"); };
+
+  const nav = byId("mainNav");
   if (nav) setTimeout(() => nav.classList.add("is-visible"), 70);
 
-  const senderEl = document.getElementById("senderNameText");
-  if (senderEl) senderEl.textContent = NEW_YEAR_CONFIG.senderName;
+  const cfg = window.NEW_YEAR_CONFIG || {
+    senderName: "Aapka Apna",
+    whatsappNumber: "",
+    secretVipNotes: {},
+    reels: { heartbreak: "videos/plate1.mp4" }
+  };
+
+  setText("senderNameText", cfg.senderName || "Aapka Apna");
 
   const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   document.querySelectorAll(".scramble").forEach((el) => {
@@ -29,8 +40,8 @@
   });
 
   // Liquid Drop Theme Flood (Nocturne <-> Ivory)
-  const themeBtn = document.getElementById("themeToggleBtn");
-  const liquidDrop = document.getElementById("liquidDrop");
+  const themeBtn = byId("themeToggleBtn");
+  const liquidDrop = byId("liquidDrop");
   let isDark = true;
   let themeBusy = false;
 
@@ -136,9 +147,8 @@
     "Mushkilon ke baadal chhatenge aur naya ujala shuru hoga."
   ];
 
-  const fibreCanvas = document.getElementById("fibreCanvas");
-  const ringCanvas = document.getElementById("ringCanvas");
-  const ringHud = document.getElementById("ringHud");
+  const fibreCanvas = byId("fibreCanvas");
+  const ringCanvas = byId("ringCanvas");
 
   function setStepNav(step) {
     document.querySelectorAll(".nav-steps span").forEach((el) => {
@@ -146,50 +156,66 @@
     });
   }
 
-  const visitorInput = document.getElementById("visitorName");
+  const visitorInput = byId("visitorName");
   function openForVisitor(rawName) {
     const clean = (rawName || "").trim().replace(/\s+/g, " ") || "Mere Khaas Dost";
     state.name = clean;
-    document.getElementById("heroAsk").classList.add("hidden");
-    const checking = document.getElementById("heroChecking");
-    checking.classList.remove("hidden");
-    document.getElementById("checkingLabel").textContent = `Preparing edition for ${clean}`;
+    hide("heroAsk");
+    show("heroChecking");
+    setText("checkingLabel", `Preparing edition for ${clean}`);
     if (window.triggerFibrePulse) window.triggerFibrePulse();
 
     setTimeout(() => {
-      checking.classList.add("hidden");
-      document.getElementById("heroWelcome").classList.remove("hidden");
-      document.getElementById("welcomeVisitorName").textContent = clean;
+      hide("heroChecking");
+      show("heroWelcome");
+      setText("welcomeVisitorName", clean);
       const lower = clean.toLowerCase();
-      if (NEW_YEAR_CONFIG.secretVipNotes[lower]) {
-        document.getElementById("secretVipText").textContent = NEW_YEAR_CONFIG.secretVipNotes[lower];
-        document.getElementById("secretVipBox").classList.remove("hidden");
+      if (cfg.secretVipNotes && cfg.secretVipNotes[lower]) {
+        setText("secretVipText", cfg.secretVipNotes[lower]);
+        show("secretVipBox");
       }
       if (window.triggerFibrePulse) window.triggerFibrePulse();
-    }, 1450);
+    }, 1250);
   }
 
-  document.getElementById("openSurpriseBtn").addEventListener("click", () => {
-    if (!visitorInput.value.trim()) { visitorInput.focus(); return; }
-    openForVisitor(visitorInput.value);
-  });
-  visitorInput.addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("openSurpriseBtn").click(); });
-  document.getElementById("quickSkipBtn").addEventListener("click", () => openForVisitor("Mere Khaas Dost"));
+  const openSurpriseBtn = byId("openSurpriseBtn");
+  if (openSurpriseBtn) {
+    openSurpriseBtn.addEventListener("click", () => {
+      if (!visitorInput || !visitorInput.value.trim()) {
+        if (visitorInput) visitorInput.focus();
+        return;
+      }
+      openForVisitor(visitorInput.value);
+    });
+  }
+  if (visitorInput) {
+    visitorInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && openSurpriseBtn) openSurpriseBtn.click();
+    });
+  }
+  const quickSkipBtn = byId("quickSkipBtn");
+  if (quickSkipBtn) {
+    quickSkipBtn.addEventListener("click", () => openForVisitor("Mere Khaas Dost"));
+  }
 
   function enterRing() {
-    document.getElementById("stage1").classList.add("hidden");
-    document.getElementById("stage4").classList.add("hidden");
-    fibreCanvas.classList.add("hidden");
-    ringCanvas.classList.remove("hidden");
-    ringHud.classList.remove("hidden");
+    hide("stage1");
+    hide("stage4");
+    if (fibreCanvas) fibreCanvas.classList.add("hidden");
+    if (ringCanvas) ringCanvas.classList.remove("hidden");
+    show("ringHud");
     setStepNav(2);
     if (window.ringApi) window.ringApi.resetMetrics();
-    ringCanvas.focus();
+    if (ringCanvas) ringCanvas.focus();
   }
-  document.getElementById("toStage2Btn").addEventListener("click", enterRing);
-  document.getElementById("backFromDashBtn").addEventListener("click", enterRing);
 
-  const openFrontBtn = document.getElementById("openFrontPlateBtn");
+  const toStage2Btn = byId("toStage2Btn");
+  if (toStage2Btn) toStage2Btn.addEventListener("click", enterRing);
+
+  const backFromDashBtn = byId("backFromDashBtn");
+  if (backFromDashBtn) backFromDashBtn.addEventListener("click", enterRing);
+
+  const openFrontBtn = byId("openFrontPlateBtn");
   if (openFrontBtn) {
     openFrontBtn.addEventListener("click", () => {
       if (window.ringApi) window.ringApi.openFrontCard();
@@ -198,17 +224,20 @@
 
   let filmAnimId = null;
   function startAmbientFilm() {
-    const c = document.getElementById("ambientFilmCanvas");
+    const c = byId("ambientFilmCanvas");
     if (!c) return;
     const ctx = c.getContext("2d");
     const orbs = Array.from({ length: 18 }, (_, i) => ({
       x: Math.random(), y: Math.random(), r: 16 + (i % 5) * 14, vx: (Math.random() - 0.5) * 0.0015, vy: -0.001 - Math.random() * 0.0015
     }));
     function draw() {
-      c.width = c.clientWidth || 400; c.height = c.clientHeight || 200;
+      c.width = c.clientWidth || 400;
+      c.height = c.clientHeight || 200;
       const g = ctx.createLinearGradient(0, 0, c.width, c.height);
-      g.addColorStop(0, "#1c0b1e"); g.addColorStop(1, "#0f0710");
-      ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height);
+      g.addColorStop(0, "#1c0b1e");
+      g.addColorStop(1, "#0f0710");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, c.width, c.height);
       orbs.forEach((o) => {
         o.x = (o.x + o.vx + 1) % 1;
         o.y = (o.y + o.vy + 1) % 1;
@@ -216,7 +245,9 @@
         rg.addColorStop(0, "rgba(247, 230, 196, 0.32)");
         rg.addColorStop(1, "rgba(231, 189, 100, 0)");
         ctx.fillStyle = rg;
-        ctx.beginPath(); ctx.arc(o.x * c.width, o.y * c.height, o.r, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.arc(o.x * c.width, o.y * c.height, o.r, 0, Math.PI * 2);
+        ctx.fill();
       });
       filmAnimId = requestAnimationFrame(draw);
     }
@@ -224,286 +255,318 @@
     draw();
   }
 
+  // Called directly on tap/click of card or button
   window.onRingCardOpened = function (print) {
-    const mood = print.moodId;
-    const data = MOOD_DATA[mood];
+    const mood = (print && print.moodId) || "heartbreak";
+    const data = MOOD_DATA[mood] || MOOD_DATA.heartbreak;
     state.mood = mood;
-    state.moodLabel = print.title;
+    state.moodLabel = (print && print.title) || data.title;
 
-    ringHud.classList.add("hidden");
+    hide("ringHud");
     setStepNav(3);
 
-    document.getElementById("stage3Index").textContent = data.num;
-    document.getElementById("stage3Title").textContent = data.title;
-    document.getElementById("filmLabel").textContent = `PLATE ${print.num} · ${print.title}`;
-    document.getElementById("shayariCouplet1").textContent = data.sher1;
-    document.getElementById("shayariPoet1").textContent = data.poet1;
-    document.getElementById("shayariCouplet2").textContent = data.sher2;
-    document.getElementById("shayariPoet2").textContent = data.poet2;
-    document.getElementById("hopeOrJoyMsg").textContent = data.msg;
-    document.getElementById("releaseLabel").textContent = data.releaseLabel;
-    document.getElementById("releaseConfirm").classList.add("hidden");
-    document.getElementById("burdenInput").value = "";
+    setText("stage3Index", data.num);
+    setText("stage3Title", data.title);
+    setText("filmLabel", `PLATE ${(print && print.num) || "01"} · ${state.moodLabel}`);
+    setText("shayariCouplet1", data.sher1);
+    setText("shayariPoet1", data.poet1);
+    setText("shayariCouplet2", data.sher2);
+    setText("shayariPoet2", data.poet2);
+    setText("hopeOrJoyMsg", data.msg);
+    setText("releaseLabel", data.releaseLabel);
+    hide("releaseConfirm");
+    const bInput = byId("burdenInput");
+    if (bInput) bInput.value = "";
 
-    const stage3 = document.getElementById("stage3");
-    const videoEl = document.getElementById("reelVideo");
-    const filmCanvas = document.getElementById("ambientFilmCanvas");
-    const soundBtn = document.getElementById("soundToggleBtn");
-    const src = (NEW_YEAR_CONFIG.reels && NEW_YEAR_CONFIG.reels[mood]) || "";
+    // Show stage3 immediately inside tap gesture
+    show("stage3");
 
-    videoEl.pause();
-    videoEl.removeAttribute("src");
-    videoEl.load();
-    soundBtn.classList.add("hidden");
+    const videoEl = byId("reelVideo");
+    const filmCanvas = byId("ambientFilmCanvas");
+    const soundBtn = byId("soundToggleBtn");
+    const src = (cfg.reels && cfg.reels[mood]) || "";
 
-    setTimeout(() => {
-      stage3.classList.remove("hidden");
+    if (videoEl) {
+      videoEl.pause();
       if (src) {
         cancelAnimationFrame(filmAnimId);
-        filmCanvas.classList.add("hidden");
+        if (filmCanvas) filmCanvas.classList.add("hidden");
         videoEl.classList.remove("hidden");
-        soundBtn.classList.remove("hidden");
+        if (soundBtn) {
+          soundBtn.classList.remove("hidden");
+          soundBtn.textContent = "MUTE";
+        }
+
         videoEl.src = src;
         videoEl.muted = false;
-        soundBtn.textContent = "MUTE";
-
         videoEl.onerror = () => {
           videoEl.classList.add("hidden");
-          soundBtn.classList.add("hidden");
-          filmCanvas.classList.remove("hidden");
+          if (soundBtn) soundBtn.classList.add("hidden");
+          if (filmCanvas) filmCanvas.classList.remove("hidden");
           startAmbientFilm();
         };
 
-        videoEl.play().catch(() => {
-          videoEl.muted = true;
-          soundBtn.textContent = "TAP FOR SOUND";
-          videoEl.play().catch(() => {});
-        });
+        const p = videoEl.play();
+        if (p && p.catch) {
+          p.catch(() => {
+            videoEl.muted = true;
+            if (soundBtn) soundBtn.textContent = "TAP FOR SOUND";
+            videoEl.play().catch(() => {});
+          });
+        }
 
-        soundBtn.onclick = () => {
-          videoEl.muted = !videoEl.muted;
-          soundBtn.textContent = videoEl.muted ? "TAP FOR SOUND" : "MUTE";
-        };
+        if (soundBtn) {
+          soundBtn.onclick = () => {
+            videoEl.muted = !videoEl.muted;
+            soundBtn.textContent = videoEl.muted ? "TAP FOR SOUND" : "MUTE";
+          };
+        }
       } else {
         videoEl.classList.add("hidden");
-        filmCanvas.classList.remove("hidden");
+        if (soundBtn) soundBtn.classList.add("hidden");
+        if (filmCanvas) filmCanvas.classList.remove("hidden");
         startAmbientFilm();
       }
-    }, 350);
+    }
   };
 
   window.onRingCardClosed = function () {
     cancelAnimationFrame(filmAnimId);
-    const videoEl = document.getElementById("reelVideo");
-    videoEl.pause();
-    document.getElementById("stage3").classList.add("hidden");
-    ringHud.classList.remove("hidden");
+    const videoEl = byId("reelVideo");
+    if (videoEl) videoEl.pause();
+    hide("stage3");
+    show("ringHud");
     setStepNav(2);
   };
 
-  const backTop = document.getElementById("backToRingTopBtn");
+  const backTop = byId("backToRingTopBtn");
   if (backTop) backTop.addEventListener("click", () => { if (window.ringApi) window.ringApi.closeCard(); });
 
-  const backBottom = document.getElementById("backToRingBtn");
+  const backBottom = byId("backToRingBtn");
   if (backBottom) backBottom.addEventListener("click", () => { if (window.ringApi) window.ringApi.closeCard(); });
 
-  document.getElementById("releaseBurdenBtn").addEventListener("click", () => {
-    const val = document.getElementById("burdenInput").value.trim();
-    if (!val) return;
-    document.getElementById("burdenInput").value = "";
-    const confirm = document.getElementById("releaseConfirm");
-    confirm.textContent = MOOD_DATA[state.mood].isJoy
-      ? "Preserved in this year's archive."
-      : "Sealed in 2026. Leave that weight behind.";
-    confirm.classList.remove("hidden");
-  });
+  const releaseBtn = byId("releaseBurdenBtn");
+  if (releaseBtn) {
+    releaseBtn.addEventListener("click", () => {
+      const bInput = byId("burdenInput");
+      if (!bInput || !bInput.value.trim()) return;
+      bInput.value = "";
+      setText("releaseConfirm", MOOD_DATA[state.mood].isJoy
+        ? "Preserved in this year's archive."
+        : "Sealed in 2026. Leave that weight behind.");
+      show("releaseConfirm");
+    });
+  }
 
-  document.getElementById("toStage4Btn").addEventListener("click", () => {
-    cancelAnimationFrame(filmAnimId);
-    document.getElementById("reelVideo").pause();
-    document.getElementById("stage3").classList.add("hidden");
-    ringCanvas.classList.add("hidden");
-    ringHud.classList.add("hidden");
+  const toStage4Btn = byId("toStage4Btn");
+  if (toStage4Btn) {
+    toStage4Btn.addEventListener("click", () => {
+      cancelAnimationFrame(filmAnimId);
+      const videoEl = byId("reelVideo");
+      if (videoEl) videoEl.pause();
+      hide("stage3");
+      if (ringCanvas) ringCanvas.classList.add("hidden");
+      hide("ringHud");
 
-    fibreCanvas.classList.remove("hidden");
-    if (window.setFibreStageTau) window.setFibreStageTau(20.0);
-    if (window.triggerFibrePulse) window.triggerFibrePulse();
+      if (fibreCanvas) fibreCanvas.classList.remove("hidden");
+      if (window.setFibreStageTau) window.setFibreStageTau(20.0);
+      if (window.triggerFibrePulse) window.triggerFibrePulse();
 
-    document.getElementById("dashVisitorName").textContent = state.name;
-    document.getElementById("dashMoodBadge").textContent = state.moodLabel;
-    document.getElementById("sumName").textContent = state.name;
-    document.getElementById("sumSher").textContent = MOOD_DATA[state.mood].sher1;
-    document.getElementById("sumSender").textContent = NEW_YEAR_CONFIG.senderName;
+      setText("dashVisitorName", state.name);
+      setText("dashMoodBadge", state.moodLabel);
+      setText("sumName", state.name);
+      setText("sumSher", MOOD_DATA[state.mood].sher1);
+      setText("sumSender", cfg.senderName || "Aapka Apna");
 
-    document.getElementById("stage4").classList.remove("hidden");
-    setStepNav(4);
+      show("stage4");
+      setStepNav(4);
 
-    const card = document.getElementById("dashboardCard");
-    card.classList.remove("is-risen");
-    requestAnimationFrame(() => setTimeout(() => card.classList.add("is-risen"), 120));
-  });
+      const card = byId("dashboardCard");
+      if (card) {
+        card.classList.remove("is-risen");
+        requestAnimationFrame(() => setTimeout(() => card.classList.add("is-risen"), 120));
+      }
+    });
+  }
 
   document.querySelectorAll(".aside-tab").forEach((tab) => {
     tab.addEventListener("click", () => {
       document.querySelectorAll(".aside-tab").forEach((t) => t.classList.remove("active"));
       tab.classList.add("active");
       document.querySelectorAll(".atelier-pane").forEach((p) => p.classList.add("hidden"));
-      document.getElementById(`pane-${tab.dataset.tab}`).classList.remove("hidden");
+      show(`pane-${tab.dataset.tab}`);
     });
   });
 
-  document.getElementById("drawFortuneBtn").addEventListener("click", () => {
-    const pick = FORTUNES[Math.floor(Math.random() * FORTUNES.length)];
-    state.fortune = pick;
-    const box = document.getElementById("fortuneResult");
-    box.innerHTML = "";
-    const p = document.createElement("p");
-    p.textContent = pick;
-    box.appendChild(p);
-    if (window.triggerFibrePulse) window.triggerFibrePulse();
-  });
+  const drawFortuneBtn = byId("drawFortuneBtn");
+  if (drawFortuneBtn) {
+    drawFortuneBtn.addEventListener("click", () => {
+      const pick = FORTUNES[Math.floor(Math.random() * FORTUNES.length)];
+      state.fortune = pick;
+      const box = byId("fortuneResult");
+      if (box) {
+        box.innerHTML = "";
+        const p = document.createElement("p");
+        p.textContent = pick;
+        box.appendChild(p);
+      }
+      if (window.triggerFibrePulse) window.triggerFibrePulse();
+    });
+  }
 
   let gameLoop = null, gameTimerInt = null;
-  document.getElementById("startGameBtn").addEventListener("click", () => {
-    const c = document.getElementById("lightGameCanvas");
-    const ctx = c.getContext("2d");
-    const overlay = document.getElementById("gameOverlay");
-    overlay.classList.add("hidden");
-    c.width = c.clientWidth || 600;
-    c.height = c.clientHeight || 250;
+  const startGameBtn = byId("startGameBtn");
+  if (startGameBtn) {
+    startGameBtn.addEventListener("click", () => {
+      const c = byId("lightGameCanvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      hide("gameOverlay");
+      c.width = c.clientWidth || 600;
+      c.height = c.clientHeight || 250;
 
-    let timeLeft = 20, score = 0;
-    document.getElementById("gameTimer").textContent = timeLeft;
-    document.getElementById("gameScore").textContent = score;
-    const motes = [];
-    let spawnClock = 0;
+      let timeLeft = 20, score = 0;
+      setText("gameTimer", timeLeft);
+      setText("gameScore", score);
+      const motes = [];
+      let spawnClock = 0;
 
-    function tapAt(clientX, clientY) {
-      const rect = c.getBoundingClientRect();
-      const x = ((clientX - rect.left) / rect.width) * c.width;
-      const y = ((clientY - rect.top) / rect.height) * c.height;
-      for (let i = motes.length - 1; i >= 0; i--) {
-        const m = motes[i];
-        if (Math.hypot(x - m.x, y - m.y) <= m.r + 18) {
-          score = Math.max(0, score + (m.gold ? 10 : -5));
-          document.getElementById("gameScore").textContent = score;
-          motes.splice(i, 1);
-          if (m.gold && window.triggerFibrePulse) window.triggerFibrePulse();
-          break;
+      c.onpointerdown = (e) => {
+        const rect = c.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * c.width;
+        const y = ((e.clientY - rect.top) / rect.height) * c.height;
+        for (let i = motes.length - 1; i >= 0; i--) {
+          const m = motes[i];
+          if (Math.hypot(x - m.x, y - m.y) <= m.r + 18) {
+            score = Math.max(0, score + (m.gold ? 10 : -5));
+            setText("gameScore", score);
+            motes.splice(i, 1);
+            if (m.gold && window.triggerFibrePulse) window.triggerFibrePulse();
+            break;
+          }
         }
-      }
-    }
-    c.onpointerdown = (e) => tapAt(e.clientX, e.clientY);
+      };
 
-    function step() {
-      ctx.fillStyle = "#170a18";
-      ctx.fillRect(0, 0, c.width, c.height);
-      spawnClock++;
-      if (spawnClock % 24 === 0) {
-        motes.push({
-          x: 28 + Math.random() * (c.width - 56),
-          y: -16,
-          r: 12 + Math.random() * 6,
-          vy: 1.6 + Math.random() * 1.5,
-          gold: Math.random() > 0.28
-        });
-      }
-      for (let i = motes.length - 1; i >= 0; i--) {
-        const m = motes[i];
-        m.y += m.vy;
-        if (m.y > c.height + 24) { motes.splice(i, 1); continue; }
-        if (m.gold) {
-          const rg = ctx.createRadialGradient(m.x, m.y, 1, m.x, m.y, m.r * 1.8);
-          rg.addColorStop(0, "#f7e6c4");
-          rg.addColorStop(0.5, "rgba(231, 189, 100, 0.55)");
-          rg.addColorStop(1, "rgba(231, 189, 100, 0)");
-          ctx.fillStyle = rg;
-          ctx.beginPath(); ctx.arc(m.x, m.y, m.r * 1.8, 0, Math.PI * 2); ctx.fill();
-        } else {
-          ctx.strokeStyle = "rgba(167, 138, 166, 0.55)";
-          ctx.lineWidth = 1.5;
-          ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.stroke();
+      function step() {
+        ctx.fillStyle = "#170a18";
+        ctx.fillRect(0, 0, c.width, c.height);
+        spawnClock++;
+        if (spawnClock % 24 === 0) {
+          motes.push({
+            x: 28 + Math.random() * (c.width - 56),
+            y: -16,
+            r: 12 + Math.random() * 6,
+            vy: 1.6 + Math.random() * 1.5,
+            gold: Math.random() > 0.28
+          });
         }
+        for (let i = motes.length - 1; i >= 0; i--) {
+          const m = motes[i];
+          m.y += m.vy;
+          if (m.y > c.height + 24) { motes.splice(i, 1); continue; }
+          if (m.gold) {
+            const rg = ctx.createRadialGradient(m.x, m.y, 1, m.x, m.y, m.r * 1.8);
+            rg.addColorStop(0, "#f7e6c4");
+            rg.addColorStop(0.5, "rgba(231, 189, 100, 0.55)");
+            rg.addColorStop(1, "rgba(231, 189, 100, 0)");
+            ctx.fillStyle = rg;
+            ctx.beginPath(); ctx.arc(m.x, m.y, m.r * 1.8, 0, Math.PI * 2); ctx.fill();
+          } else {
+            ctx.strokeStyle = "rgba(167, 138, 166, 0.55)";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.stroke();
+          }
+        }
+        gameLoop = requestAnimationFrame(step);
       }
-      gameLoop = requestAnimationFrame(step);
-    }
-    cancelAnimationFrame(gameLoop);
-    clearInterval(gameTimerInt);
-    step();
+      cancelAnimationFrame(gameLoop);
+      clearInterval(gameTimerInt);
+      step();
 
-    gameTimerInt = setInterval(() => {
-      timeLeft--;
-      document.getElementById("gameTimer").textContent = timeLeft;
-      if (timeLeft <= 0) {
-        clearInterval(gameTimerInt);
-        cancelAnimationFrame(gameLoop);
-        state.gameScore = score;
-        document.getElementById("gameResultText").textContent = `Study complete · ${score} points gathered for 2027.`;
-        overlay.classList.remove("hidden");
-      }
-    }, 1000);
-  });
-
-  document.getElementById("sendLanternBtn").addEventListener("click", () => {
-    const input = document.getElementById("wishInput");
-    const wish = input.value.trim();
-    if (!wish) return;
-    input.value = "";
-    const el = document.createElement("div");
-    el.className = "vow-thread";
-    el.textContent = wish;
-    el.style.left = `${8 + Math.random() * 62}%`;
-    document.getElementById("lanternSky").appendChild(el);
-    if (window.triggerFibrePulse) window.triggerFibrePulse();
-    setTimeout(() => el.remove(), 6600);
-  });
-
-  document.getElementById("downloadCardBtn").addEventListener("click", () => {
-    const c = document.createElement("canvas");
-    c.width = 1080; c.height = 1350;
-    const ctx = c.getContext("2d");
-
-    ctx.fillStyle = isDark ? "#130816" : "#f8f3ef";
-    ctx.fillRect(0, 0, 1080, 1350);
-
-    const ink = isDark ? "#f7f1f6" : "#361035";
-    const gold = isDark ? "#e7bd64" : "#b68036";
-
-    ctx.strokeStyle = gold;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(64, 64, 952, 1222);
-
-    ctx.textAlign = "center";
-    ctx.fillStyle = gold;
-    ctx.font = "600 22px Geist, sans-serif";
-    ctx.fillText("EDITION MMXXVII · ARCHIVE PRINT", 540, 170);
-
-    ctx.fillStyle = ink;
-    ctx.font = "400 58px Geist, sans-serif";
-    ctx.fillText(state.name, 540, 300);
-
-    ctx.font = "400 38px 'Noto Nastaliq Urdu', serif";
-    MOOD_DATA[state.mood].sher1.split("\n").forEach((line, idx) => {
-      ctx.fillText(line, 540, 520 + idx * 98);
+      gameTimerInt = setInterval(() => {
+        timeLeft--;
+        setText("gameTimer", timeLeft);
+        if (timeLeft <= 0) {
+          clearInterval(gameTimerInt);
+          cancelAnimationFrame(gameLoop);
+          state.gameScore = score;
+          setText("gameResultText", `Study complete · ${score} points gathered for 2027.`);
+          show("gameOverlay");
+        }
+      }, 1000);
     });
+  }
 
-    ctx.fillStyle = gold;
-    ctx.font = "500 24px Geist, sans-serif";
-    ctx.fillText(state.fortune, 540, 890);
+  const sendLanternBtn = byId("sendLanternBtn");
+  if (sendLanternBtn) {
+    sendLanternBtn.addEventListener("click", () => {
+      const input = byId("wishInput");
+      if (!input || !input.value.trim()) return;
+      const wish = input.value.trim();
+      input.value = "";
+      const el = document.createElement("div");
+      el.className = "vow-thread";
+      el.textContent = wish;
+      el.style.left = `${8 + Math.random() * 62}%`;
+      const sky = byId("lanternSky");
+      if (sky) sky.appendChild(el);
+      if (window.triggerFibrePulse) window.triggerFibrePulse();
+      setTimeout(() => el.remove(), 6600);
+    });
+  }
 
-    ctx.fillStyle = ink;
-    ctx.font = "600 24px Geist, sans-serif";
-    ctx.fillText(`— ${NEW_YEAR_CONFIG.senderName}`, 540, 1170);
+  const downloadCardBtn = byId("downloadCardBtn");
+  if (downloadCardBtn) {
+    downloadCardBtn.addEventListener("click", () => {
+      const c = document.createElement("canvas");
+      c.width = 1080; c.height = 1350;
+      const ctx = c.getContext("2d");
 
-    const a = document.createElement("a");
-    a.download = `MMXXVII-${state.name}.png`;
-    a.href = c.toDataURL("image/png");
-    a.click();
-  });
+      ctx.fillStyle = isDark ? "#130816" : "#f8f3ef";
+      ctx.fillRect(0, 0, 1080, 1350);
 
-  document.getElementById("whatsappReplyBtn").addEventListener("click", () => {
-    const msg = `Happy New Year 2027. Opened my edition (${state.name}) — ${state.moodLabel}. ${state.fortune}`;
-    const num = (NEW_YEAR_CONFIG.whatsappNumber || "").replace(/\D/g, "");
-    window.open(num ? `https://wa.me/${num}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
-  });
+      const ink = isDark ? "#f7f1f6" : "#361035";
+      const gold = isDark ? "#e7bd64" : "#b68036";
+
+      ctx.strokeStyle = gold;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(64, 64, 952, 1222);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = gold;
+      ctx.font = "600 22px Geist, sans-serif";
+      ctx.fillText("EDITION MMXXVII · ARCHIVE PRINT", 540, 170);
+
+      ctx.fillStyle = ink;
+      ctx.font = "400 58px Geist, sans-serif";
+      ctx.fillText(state.name, 540, 300);
+
+      ctx.font = "400 38px 'Noto Nastaliq Urdu', serif";
+      MOOD_DATA[state.mood].sher1.split("\n").forEach((line, idx) => {
+        ctx.fillText(line, 540, 520 + idx * 98);
+      });
+
+      ctx.fillStyle = gold;
+      ctx.font = "500 24px Geist, sans-serif";
+      ctx.fillText(state.fortune, 540, 890);
+
+      ctx.fillStyle = ink;
+      ctx.font = "600 24px Geist, sans-serif";
+      ctx.fillText(`— ${cfg.senderName || "Aapka Apna"}`, 540, 1170);
+
+      const a = document.createElement("a");
+      a.download = `MMXXVII-${state.name}.png`;
+      a.href = c.toDataURL("image/png");
+      a.click();
+    });
+  }
+
+  const whatsappReplyBtn = byId("whatsappReplyBtn");
+  if (whatsappReplyBtn) {
+    whatsappReplyBtn.addEventListener("click", () => {
+      const msg = `Happy New Year 2027. Opened my edition (${state.name}) — ${state.moodLabel}. ${state.fortune}`;
+      const num = (cfg.whatsappNumber || "").replace(/\D/g, "");
+      window.open(num ? `https://wa.me/${num}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    });
+  }
 })();
