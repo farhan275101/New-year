@@ -1,11 +1,25 @@
 const NEW_YEAR_CONFIG = {
-  // Apna naam yahan likho:
-  senderName: "Tumhara Apna",
-  navPillText: "NEW YEAR 2027",
+  // اپنا نام (اُردو میں):
+  senderName: "آپ کا مخلص دوست",
+  navPillText: "۲۰۲۷",
 
-  // Agar kisi khas insaan ke liye extra secret line dikhani ho (small letters mein naam likho):
+  // واٹس ایپ نمبر (ملک کے کوڈ کے ساتھ، بغیر + کے، مثلاً "919876543210")
+  // اگر خالی چھوڑیں گے تو واٹس ایپ پر رابطہ چننے کا آپشن کھلے گا
+  whatsappNumber: "",
+
+  // خاص لوگوں کے لیے خفیہ پیغام (نام چھوٹے حروف یا اُردو میں لکھیں)
   secretVipNotes: {
-    "rahul": "Bhai tere bina yeh saal adhura tha, 2027 mein aur bhi badi yaadein banani hain!",
-    "priya": "Tumhari muskurahat aur saath sabse khaas hai. 2027 tumhe woh har khushi de jo tum chahti ho!"
+    "rahul": "بھائی تمہارے بغیر یہ سال ادھورا تھا، ۲۰۲۷ میں اور بھی خوبصورت یادیں بنانی ہیں۔",
+    "راہل": "بھائی تمہارے بغیر یہ سال ادھورا تھا، ۲۰۲۷ میں اور بھی خوبصورت یادیں بنانی ہیں۔",
+    "priya": "آپ کی مسکراہٹ اور اپنائیت سب سے خاص ہے۔ دعا ہے نیا سال آپ کو ہر خوشی عطا کرے۔"
+  },
+
+  // اپنی Reels کے لنک یا لوکل فائل کا راستہ (videos/pain.mp4 وغیرہ) یہاں لگائیں:
+  reels: {
+    heartbreak: "videos/hope.mp4",
+    debt: "videos/hope.mp4",
+    mixed: "videos/hope.mp4",
+    love: "videos/happy.mp4",
+    blessing: "videos/happy.mp4"
   }
 };
