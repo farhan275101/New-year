@@ -9,7 +9,7 @@ const NEW_YEAR_CONFIG = {
     "priya": "Tumhari maujoodgi aur saadgi sabse khaas hai. Hamesha aise hi chamakti rehna."
   },
 
-  // Optional .mp4 Reels (if empty or not found, plays bespoke generative light study automatically)
+  // Optional .mp4 Reels (if empty or missing, plays ambient light study automatically)
   reels: {
     heartbreak: "videos/hope.mp4",
     debt: "videos/hope.mp4",
