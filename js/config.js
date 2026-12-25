@@ -1,20 +1,22 @@
 const NEW_YEAR_CONFIG = {
+  // Apna naam yahan likho:
   senderName: "Aapka Apna",
-  // WhatsApp number with country code (no +), e.g. "919876543210"
+
+  // WhatsApp number country code ke saath (bina + ke), jaise "919876543210"
   whatsappNumber: "",
 
-  // Private margin notes for specific names (lowercase)
+  // Khaas logon ke liye private margin note (naam small letters mein)
   secretVipNotes: {
     "rahul": "Bhai tere bina yeh saal adhura tha, 2027 mein aur bhi badi yaadein banani hain.",
     "priya": "Tumhari maujoodgi aur saadgi sabse khaas hai. Hamesha aise hi chamakti rehna."
   },
 
-  // Optional .mp4 Reels (if empty or missing, plays ambient light study automatically)
+  // Har Plate ki video ka path (Plate 01 = heartbreak / DEAR ZINDAGI)
   reels: {
-    heartbreak: "videos/hope.mp4",
-    debt: "videos/hope.mp4",
-    mixed: "videos/hope.mp4",
-    love: "videos/happy.mp4",
-    blessing: "videos/happy.mp4"
+    heartbreak: "videos/plate1.mp4", // <-- Agar video ka naam kuch aur hai toh exact wahi naam likho
+    debt: "",
+    mixed: "",
+    love: "",
+    blessing: ""
   }
 };
