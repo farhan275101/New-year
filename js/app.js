@@ -1,7 +1,9 @@
 (function () {
   const nav = document.getElementById("mainNav");
-  setTimeout(() => nav.classList.add("is-visible"), 70);
-  document.getElementById("senderNameText").textContent = NEW_YEAR_CONFIG.senderName;
+  if (nav) setTimeout(() => nav.classList.add("is-visible"), 70);
+
+  const senderEl = document.getElementById("senderNameText");
+  if (senderEl) senderEl.textContent = NEW_YEAR_CONFIG.senderName;
 
   const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   document.querySelectorAll(".scramble").forEach((el) => {
@@ -32,31 +34,33 @@
   let isDark = true;
   let themeBusy = false;
 
-  themeBtn.addEventListener("click", () => {
-    if (themeBusy) return;
-    themeBusy = true;
-    const rect = themeBtn.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
+  if (themeBtn && liquidDrop) {
+    themeBtn.addEventListener("click", () => {
+      if (themeBusy) return;
+      themeBusy = true;
+      const rect = themeBtn.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
 
-    isDark = !isDark;
-    themeBtn.textContent = isDark ? "IVORY" : "NOCTURNE";
-    liquidDrop.style.background = isDark ? "#130816" : "#f8f3ef";
-    liquidDrop.style.transition = "none";
-    liquidDrop.style.clipPath = `circle(0px at ${cx}px ${cy}px)`;
-    liquidDrop.offsetHeight;
-    liquidDrop.style.transition = "clip-path 0.95s cubic-bezier(0.65, 0.04, 0.4, 1)";
-    liquidDrop.style.clipPath = `circle(160vmax at ${cx}px ${cy}px)`;
-
-    setTimeout(() => {
-      document.documentElement.setAttribute("data-theme", isDark ? "nocturne" : "ivory");
-      if (window.setFibreDark) window.setFibreDark(isDark);
-      if (window.setRingDark) window.setRingDark(isDark);
+      isDark = !isDark;
+      themeBtn.textContent = isDark ? "IVORY" : "NOCTURNE";
+      liquidDrop.style.background = isDark ? "#130816" : "#f8f3ef";
       liquidDrop.style.transition = "none";
       liquidDrop.style.clipPath = `circle(0px at ${cx}px ${cy}px)`;
-      themeBusy = false;
-    }, 850);
-  });
+      liquidDrop.offsetHeight;
+      liquidDrop.style.transition = "clip-path 0.95s cubic-bezier(0.65, 0.04, 0.4, 1)";
+      liquidDrop.style.clipPath = `circle(160vmax at ${cx}px ${cy}px)`;
+
+      setTimeout(() => {
+        document.documentElement.setAttribute("data-theme", isDark ? "nocturne" : "ivory");
+        if (window.setFibreDark) window.setFibreDark(isDark);
+        if (window.setRingDark) window.setRingDark(isDark);
+        liquidDrop.style.transition = "none";
+        liquidDrop.style.clipPath = `circle(0px at ${cx}px ${cy}px)`;
+        themeBusy = false;
+      }, 850);
+    });
+  }
 
   const state = {
     name: "Mere Khaas Dost",
@@ -135,7 +139,6 @@
   const fibreCanvas = document.getElementById("fibreCanvas");
   const ringCanvas = document.getElementById("ringCanvas");
   const ringHud = document.getElementById("ringHud");
-  const frontViewBtn = document.getElementById("frontViewBtn");
 
   function setStepNav(step) {
     document.querySelectorAll(".nav-steps span").forEach((el) => {
@@ -179,14 +182,19 @@
     fibreCanvas.classList.add("hidden");
     ringCanvas.classList.remove("hidden");
     ringHud.classList.remove("hidden");
-    frontViewBtn.classList.remove("hidden");
     setStepNav(2);
     if (window.ringApi) window.ringApi.resetMetrics();
     ringCanvas.focus();
   }
   document.getElementById("toStage2Btn").addEventListener("click", enterRing);
   document.getElementById("backFromDashBtn").addEventListener("click", enterRing);
-  frontViewBtn.addEventListener("click", () => { if (window.ringApi) window.ringApi.resetFrontView(); });
+
+  const openFrontBtn = document.getElementById("openFrontPlateBtn");
+  if (openFrontBtn) {
+    openFrontBtn.addEventListener("click", () => {
+      if (window.ringApi) window.ringApi.openFrontCard();
+    });
+  }
 
   let filmAnimId = null;
   function startAmbientFilm() {
@@ -223,7 +231,6 @@
     state.moodLabel = print.title;
 
     ringHud.classList.add("hidden");
-    frontViewBtn.classList.add("hidden");
     setStepNav(3);
 
     document.getElementById("stage3Index").textContent = data.num;
@@ -238,49 +245,51 @@
     document.getElementById("releaseConfirm").classList.add("hidden");
     document.getElementById("burdenInput").value = "";
 
+    const stage3 = document.getElementById("stage3");
     const videoEl = document.getElementById("reelVideo");
     const filmCanvas = document.getElementById("ambientFilmCanvas");
     const soundBtn = document.getElementById("soundToggleBtn");
-    const src = NEW_YEAR_CONFIG.reels[mood];
+    const src = (NEW_YEAR_CONFIG.reels && NEW_YEAR_CONFIG.reels[mood]) || "";
 
     videoEl.pause();
     videoEl.removeAttribute("src");
     videoEl.load();
     soundBtn.classList.add("hidden");
 
-    if (src) {
-      cancelAnimationFrame(filmAnimId);
-      filmCanvas.classList.add("hidden");
-      videoEl.classList.remove("hidden");
-      soundBtn.classList.remove("hidden");
-      videoEl.src = src;
-      videoEl.muted = false;
-      soundBtn.textContent = "MUTE";
+    setTimeout(() => {
+      stage3.classList.remove("hidden");
+      if (src) {
+        cancelAnimationFrame(filmAnimId);
+        filmCanvas.classList.add("hidden");
+        videoEl.classList.remove("hidden");
+        soundBtn.classList.remove("hidden");
+        videoEl.src = src;
+        videoEl.muted = false;
+        soundBtn.textContent = "MUTE";
 
-      videoEl.onerror = () => {
+        videoEl.onerror = () => {
+          videoEl.classList.add("hidden");
+          soundBtn.classList.add("hidden");
+          filmCanvas.classList.remove("hidden");
+          startAmbientFilm();
+        };
+
+        videoEl.play().catch(() => {
+          videoEl.muted = true;
+          soundBtn.textContent = "TAP FOR SOUND";
+          videoEl.play().catch(() => {});
+        });
+
+        soundBtn.onclick = () => {
+          videoEl.muted = !videoEl.muted;
+          soundBtn.textContent = videoEl.muted ? "TAP FOR SOUND" : "MUTE";
+        };
+      } else {
         videoEl.classList.add("hidden");
-        soundBtn.classList.add("hidden");
         filmCanvas.classList.remove("hidden");
         startAmbientFilm();
-      };
-
-      videoEl.play().catch(() => {
-        videoEl.muted = true;
-        soundBtn.textContent = "TAP FOR SOUND";
-        videoEl.play().catch(() => {});
-      });
-
-      soundBtn.onclick = () => {
-        videoEl.muted = !videoEl.muted;
-        soundBtn.textContent = videoEl.muted ? "TAP FOR SOUND" : "MUTE";
-      };
-    } else {
-      videoEl.classList.add("hidden");
-      filmCanvas.classList.remove("hidden");
-      startAmbientFilm();
-    }
-
-    setTimeout(() => document.getElementById("stage3").classList.remove("hidden"), 650);
+      }
+    }, 350);
   };
 
   window.onRingCardClosed = function () {
@@ -289,17 +298,14 @@
     videoEl.pause();
     document.getElementById("stage3").classList.add("hidden");
     ringHud.classList.remove("hidden");
-    frontViewBtn.classList.remove("hidden");
     setStepNav(2);
   };
 
-  document.getElementById("backToRingTopBtn").addEventListener("click", () => {
-    if (window.ringApi) window.ringApi.closeCard();
-  });
+  const backTop = document.getElementById("backToRingTopBtn");
+  if (backTop) backTop.addEventListener("click", () => { if (window.ringApi) window.ringApi.closeCard(); });
 
-  document.getElementById("backToRingBtn").addEventListener("click", () => {
-    if (window.ringApi) window.ringApi.closeCard();
-  });
+  const backBottom = document.getElementById("backToRingBtn");
+  if (backBottom) backBottom.addEventListener("click", () => { if (window.ringApi) window.ringApi.closeCard(); });
 
   document.getElementById("releaseBurdenBtn").addEventListener("click", () => {
     const val = document.getElementById("burdenInput").value.trim();
@@ -318,7 +324,6 @@
     document.getElementById("stage3").classList.add("hidden");
     ringCanvas.classList.add("hidden");
     ringHud.classList.add("hidden");
-    frontViewBtn.classList.add("hidden");
 
     fibreCanvas.classList.remove("hidden");
     if (window.setFibreStageTau) window.setFibreStageTau(20.0);
