@@ -1,59 +1,104 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="nocturne">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>2027 · A Quiet Monograph</title>
+  <title>2026 · Pearl Bloom Monograph</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Arvo:wght@700&family=Geist:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=6" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Geist:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=8" />
 </head>
 <body>
-  <div class="film-grain" aria-hidden="true"></div>
-  <div id="liquidDrop" aria-hidden="true"></div>
+  <!-- Pearl Bloom SVG Floral Definitions -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <radialGradient id="pearlFlowerGrad" cx="35%" cy="35%" r="70%">
+        <stop offset="0%" stop-color="#ffffff" />
+        <stop offset="55%" stop-color="#ffdbe3" />
+        <stop offset="100%" stop-color="#f2a8b8" />
+      </radialGradient>
+      <linearGradient id="pearlLeafGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#688672" stop-opacity="0.82" />
+        <stop offset="100%" stop-color="#688672" stop-opacity="0.38" />
+      </linearGradient>
+      <g id="pearlBlossom">
+        <ellipse cx="0" cy="-26" rx="14" ry="22" fill="url(#pearlFlowerGrad)" />
+        <ellipse cx="0" cy="26" rx="14" ry="22" fill="url(#pearlFlowerGrad)" />
+        <ellipse cx="-26" cy="0" rx="22" ry="14" fill="url(#pearlFlowerGrad)" />
+        <ellipse cx="26" cy="0" rx="22" ry="14" fill="url(#pearlFlowerGrad)" />
+        <ellipse cx="18" cy="-18" rx="13" ry="20" transform="rotate(45 18 -18)" fill="url(#pearlFlowerGrad)" />
+        <ellipse cx="-18" cy="-18" rx="13" ry="20" transform="rotate(-45 -18 -18)" fill="url(#pearlFlowerGrad)" />
+        <ellipse cx="18" cy="18" rx="13" ry="20" transform="rotate(-45 18 18)" fill="url(#pearlFlowerGrad)" />
+        <ellipse cx="-18" cy="18" rx="13" ry="20" transform="rotate(45 -18 18)" fill="url(#pearlFlowerGrad)" />
+        <circle cx="0" cy="0" r="13" fill="#f2a8b8" opacity="0.68" />
+        <circle cx="0" cy="0" r="6.5" fill="#c79a63" />
+      </g>
+      <g id="pearlBouquet">
+        <path d="M220,20 C160,90 120,140 55,210" stroke="#688672" stroke-width="2.4" fill="none" opacity="0.62" />
+        <path d="M260,70 C190,120 140,170 95,240" stroke="#c79a63" stroke-width="1.8" fill="none" opacity="0.68" />
+        <ellipse cx="130" cy="90" rx="34" ry="14" transform="rotate(-35 130 90)" fill="url(#pearlLeafGrad)" />
+        <ellipse cx="95" cy="155" rx="32" ry="13" transform="rotate(20 95 155)" fill="url(#pearlLeafGrad)" />
+        <ellipse cx="175" cy="150" rx="36" ry="14" transform="rotate(-65 175 150)" fill="url(#pearlLeafGrad)" />
+        <ellipse cx="215" cy="105" rx="28" ry="12" transform="rotate(15 215 105)" fill="url(#pearlLeafGrad)" />
+        <ellipse cx="150" cy="205" rx="26" ry="11" transform="rotate(-25 150 205)" fill="url(#pearlLeafGrad)" />
+        <use href="#pearlBlossom" transform="translate(215, 75) scale(1.15)" />
+        <use href="#pearlBlossom" transform="translate(155, 115) scale(0.95)" />
+        <use href="#pearlBlossom" transform="translate(235, 145) scale(0.85)" />
+        <use href="#pearlBlossom" transform="translate(105, 165) scale(0.78)" />
+        <use href="#pearlBlossom" transform="translate(180, 185) scale(0.7)" />
+        <circle cx="80" cy="120" r="6" fill="#f2a8b8" />
+        <circle cx="135" cy="52" r="5" fill="#c79a63" opacity="0.82" />
+        <circle cx="62" cy="195" r="5" fill="#ffdbe3" />
+      </g>
+    </defs>
+  </svg>
+
+  <!-- Corner Floral Bouquets (Guchha) -->
+  <svg class="floral-corner floral-tr" viewBox="0 0 280 280" aria-hidden="true"><use href="#pearlBouquet" /></svg>
+  <svg class="floral-corner floral-bl" viewBox="0 0 280 280" aria-hidden="true"><use href="#pearlBouquet" /></svg>
+  <svg class="floral-corner floral-tl" viewBox="0 0 280 280" aria-hidden="true"><use href="#pearlBouquet" transform="scale(-1,1) translate(-280,0)" /></svg>
 
   <div id="stage">
+    <!-- Floating Petals & Soft Silk Aura Canvas -->
     <canvas id="fibreCanvas"></canvas>
-    <canvas id="ringCanvas" class="hidden" tabindex="0" aria-label="3D ring of reflections. Drag or scroll to turn, tap to open."></canvas>
+    <!-- Transparent 3D Ring of Memories -->
+    <canvas id="ringCanvas" class="hidden" tabindex="0" aria-label="3D ring of 2026 memories. Swipe to turn, tap to open."></canvas>
 
-    <!-- Minimal Gallery Header -->
+    <!-- Minimal Header -->
     <header class="nav" id="mainNav">
       <div class="nav-brand">
-        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-          <rect x="2" y="2" width="24" height="24" stroke="currentColor" stroke-width="1.5" />
-          <rect x="9" y="9" width="10" height="10" stroke="currentColor" stroke-width="1.5" />
-        </svg>
-        <span class="brand-wordmark">MMXXVII</span>
+        <span class="brand-wordmark">MMXXVI</span>
       </div>
 
       <nav class="nav-steps" aria-label="Chapters">
         <span data-step="1" class="is-active">01 · PROLOGUE</span>
         <span data-step="2">02 · 2026 RING</span>
-        <span data-step="3">03 · PLATE</span>
-        <span data-step="4">04 · 2027 RING</span>
+        <span data-step="3">03 · MEMORY</span>
       </nav>
 
       <div class="nav-controls">
-        <button type="button" id="themeToggleBtn" class="ctrl-link">IVORY</button>
+        <span class="nav-edition">PEARL BLOOM</span>
       </div>
     </header>
 
-    <!-- CHAPTER 1: PROLOGUE -->
+    <!-- =====================================
+         CHAPTER 1: PROLOGUE (OPENING SCREEN)
+         ===================================== -->
     <section class="stage-view hero" id="stage1">
-      <div id="heroAsk">
+      <div class="pearl-card" id="heroAsk">
         <div class="eyebrow">
           <span class="eyebrow-ring"></span>
-          <span class="scramble" data-text="EDITION MMXXVII">EDITION MMXXVII</span>
+          <span class="scramble" data-text="MEMORIES OF 2026">MEMORIES OF 2026</span>
         </div>
 
         <h1 class="hero-title">
-          <span class="line scramble" data-delay="0" data-text="Before The">Before The</span>
-          <span class="line scramble" data-delay="220" data-text="Next Year Begins">Next Year Begins</span>
+          <span class="line">A Quiet Tribute</span>
+          <span class="line">to <em>2026</em></span>
         </h1>
 
         <p class="hero-desc">
-          Duniya mein bahut log hain, par yeh chhota sa 2027 ka tohfa sirf unke liye hai jinki maujoodgi waqt ko thoda aur maayne deti hai.
+          Duniya mein bahut log hain, par guzre hue saal ki yeh kuch khamosh yaadein sirf unke liye hain jo dil ke behad kareeb rahe.
         </p>
 
         <div class="hero-form">
@@ -61,7 +106,7 @@
             <input
               type="text"
               id="visitorName"
-              placeholder="Write your name to enter"
+              placeholder="Apna pyaara sa naam likho..."
               autocomplete="off"
               maxlength="32"
             />
@@ -78,12 +123,12 @@
         </div>
       </div>
 
-      <div id="heroChecking" class="hero-checking hidden">
+      <div class="pearl-card hero-checking hidden" id="heroChecking">
         <span class="thin-line-loader"></span>
         <p id="checkingLabel" class="checking-label">Preparing your edition</p>
       </div>
 
-      <div id="heroWelcome" class="hero-welcome hidden">
+      <div class="pearl-card hero-welcome hidden" id="heroWelcome">
         <div class="eyebrow">
           <span class="eyebrow-ring"></span>
           <span>PRIVATE DEDICATION</span>
@@ -91,11 +136,11 @@
 
         <h1 class="hero-title">
           <span class="line">Dedicated to</span>
-          <span class="line accent-ink" id="welcomeVisitorName">Friend</span>
+          <span class="line"><em id="welcomeVisitorName">Friend</em></span>
         </h1>
 
         <p class="hero-desc">
-          Shayad roz keh na paun, par sach yeh hai ki tumhara hona is saal ko thoda aur roshan kar gaya. Aane wale naye saal 2027 ki pehli roshni tumhare naam.
+          Shayad roz keh na paun, par sach yeh hai ki tumhara hona is saal ko thoda aur khoobsurat bana gaya. Guzre baras ki kuch yaadein tumhare naam.
         </p>
 
         <div id="secretVipBox" class="dedication-note hidden">
@@ -113,14 +158,16 @@
       </div>
     </section>
 
-    <!-- CHAPTER 2: 3D RING HUD -->
+    <!-- =====================================
+         CHAPTER 2: 3D RING HUD
+         ===================================== -->
     <div id="ringHud" class="ring-hud hidden">
       <div class="ring-lead">
-        <span class="eyebrow" style="margin-bottom: 6px;">
+        <span class="eyebrow" style="margin-bottom: 4px;">
           <span class="eyebrow-ring"></span>
-          <span>RING I · 2026 IN RETROSPECT</span>
+          <span>RING I · 2026 MEMORIES</span>
         </span>
-        <p>Swipe left or right to turn the ring, then tap the front card to open.</p>
+        <p>Swipe left or right to spin the ring, then tap the front card to open.</p>
       </div>
 
       <div class="ring-bottom-bar">
@@ -136,7 +183,9 @@
       </div>
     </div>
 
-    <!-- CHAPTER 3: OPENED PLATE (VIDEO + SHER + NOTE + BACK) -->
+    <!-- =====================================
+         CHAPTER 3: OPENED PLATE (MEMORIES ONLY - NO 2027 BUTTON)
+         ===================================== -->
     <section class="stage-view project-panel hidden" id="stage3">
       <div class="project-sheet">
         <div class="sheet-topbar">
@@ -171,121 +220,21 @@
           <label id="releaseLabel" for="burdenInput">2026 ki Zindagi ke naam apni ek line likho:</label>
           <div class="thought-row">
             <input type="text" id="burdenInput" placeholder="Write a quiet line..." maxlength="90" />
-            <button type="button" class="ctrl-btn" id="releaseBurdenBtn">SEAL IN 2026</button>
+            <button type="button" class="ctrl-btn" id="releaseBurdenBtn">SEAL MEMORY</button>
           </div>
           <p id="releaseConfirm" class="release-status hidden"></p>
         </div>
 
         <div class="sheet-footer">
-          <button type="button" class="btn-primary" id="toStage4Btn">
-            <span>ENTER 2027</span>
-            <span class="btn-dot">→</span>
-          </button>
-          <button type="button" class="ctrl-link" id="backToRingBtn">← BACK TO PRINTS</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- CHAPTER 4: 2027 ATELIER FINALE -->
-    <section class="stage-view atelier-wrap hidden" id="stage4">
-      <div class="atelier-card" id="dashboardCard">
-        <aside class="atelier-aside">
-          <div class="aside-head">
-            <span class="note-kicker">EDITION 2027</span>
-            <h3 id="dashVisitorName">Guest</h3>
-            <small id="dashMoodBadge">DEAR ZINDAGI</small>
-          </div>
-
-          <nav class="aside-nav" id="dashTabs">
-            <button type="button" class="aside-tab active" data-tab="fortune">01 · Omen</button>
-            <button type="button" class="aside-tab" data-tab="game">02 · Light Study</button>
-            <button type="button" class="aside-tab" data-tab="lantern">03 · Sky Vow</button>
-            <button type="button" class="aside-tab" data-tab="gift">04 · Keepsake</button>
-          </nav>
-
-          <button type="button" class="ctrl-link aside-back" id="backFromDashBtn">← REVISIT 2026 RING</button>
-        </aside>
-
-        <div class="atelier-main">
-          <div class="atelier-pane" id="pane-fortune">
-            <span class="note-kicker">2027 FORECAST</span>
-            <h2 class="pane-title">A Quiet Omen for the Year Ahead</h2>
-            <div class="omen-plaque" id="fortuneResult">
-              <p>Draw a line for 2027 whenever you are ready.</p>
-            </div>
-            <button type="button" class="btn-primary" id="drawFortuneBtn">
-              <span>DRAW OMEN</span>
-              <span class="btn-dot">+</span>
-            </button>
-          </div>
-
-          <div class="atelier-pane hidden" id="pane-game">
-            <div class="pane-head-row">
-              <div>
-                <span class="note-kicker">INTERACTIVE STUDY · 20S</span>
-                <h2 class="pane-title">Gather the Gold Motes</h2>
-              </div>
-              <div class="study-metrics">
-                <span><strong id="gameTimer">20</strong>s</span>
-                <span><strong id="gameScore">0</strong> pts</span>
-              </div>
-            </div>
-            <div class="study-canvas-wrap">
-              <canvas id="lightGameCanvas"></canvas>
-              <div class="study-overlay" id="gameOverlay">
-                <p id="gameResultText">Tap glowing gold motes. Avoid the dark eclipse rings.</p>
-                <button type="button" class="btn-primary" id="startGameBtn">
-                  <span>BEGIN STUDY</span>
-                  <span class="btn-dot">▶</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="atelier-pane hidden" id="pane-lantern">
-            <span class="note-kicker">MANIFESTATION</span>
-            <h2 class="pane-title">Send One Intention Skyward</h2>
-            <div class="vow-sky" id="lanternSky"></div>
-            <div class="thought-row">
-              <input type="text" id="wishInput" placeholder="One quiet intention for 2027..." maxlength="90" />
-              <button type="button" class="ctrl-btn" id="sendLanternBtn">ASCEND</button>
-            </div>
-          </div>
-
-          <div class="atelier-pane hidden" id="pane-gift">
-            <span class="note-kicker">ARCHIVAL PRINT</span>
-            <h2 class="pane-title">Your 2027 Keepsake Edition</h2>
-
-            <div class="keepsake-preview">
-              <div class="keepsake-meta">
-                <span>EDITION 2027</span>
-                <span id="sumName">Guest</span>
-              </div>
-              <p id="sumSher" class="urdu-sher" dir="rtl"></p>
-              <div class="keepsake-meta bottom">
-                <span id="sumSender"></span>
-                <span>ARCHIVE PRINT</span>
-              </div>
-            </div>
-
-            <div class="action-row">
-              <button type="button" class="btn-primary" id="downloadCardBtn">
-                <span>SAVE ARCHIVE PRINT</span>
-                <span class="btn-dot">↓</span>
-              </button>
-              <button type="button" class="btn-ghost" id="whatsappReplyBtn">
-                SEND REPLY VIA WHATSAPP
-              </button>
-            </div>
-          </div>
+          <button type="button" class="ctrl-link" id="backToRingBtn">← BACK TO ALL PLATES</button>
         </div>
       </div>
     </section>
   </div>
 
-  <script src="js/config.js?v=6"></script>
-  <script src="js/fibres.js?v=6"></script>
-  <script src="js/ring.js?v=6"></script>
-  <script src="js/app.js?v=6"></script>
+  <script src="js/config.js?v=8"></script>
+  <script src="js/fibres.js?v=8"></script>
+  <script src="js/ring.js?v=8"></script>
+  <script src="js/app.js?v=8"></script>
 </body>
 </html>
