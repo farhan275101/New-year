@@ -31,33 +31,42 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* --- LUSH FLORAL BOUQUETS (STRICTLY IN BACKGROUND) --- */
+/* --- MAIN STAGE --- */
+#stage {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+}
+
+/* --- LUSH FLORAL BOUQUETS (STRICTLY AT Z-INDEX 1 BEHIND EVERYTHING) --- */
 .floral-corner {
   position: fixed;
   pointer-events: none;
   z-index: 1;
-  opacity: 0.72;
 }
 
 .floral-tr {
-  top: -36px;
-  right: -36px;
-  width: min(300px, 48vw);
+  top: -32px;
+  right: -32px;
+  width: min(290px, 44vw);
+  opacity: 0.72;
   animation: swaySlow 8s ease-in-out infinite;
 }
 
-.floral-bl {
-  bottom: -36px;
-  left: -36px;
+.floral-br {
+  bottom: -26px;
+  right: -26px;
   width: min(280px, 46vw);
-  transform: rotate(180deg);
-  animation: swaySlow2 9s ease-in-out infinite;
+  opacity: 0.84;
+  transform: rotate(90deg);
+  animation: swayBr 9s ease-in-out infinite;
 }
 
 .floral-tl {
   top: -30px;
   left: -30px;
-  width: min(190px, 34vw);
+  width: min(190px, 32vw);
   opacity: 0.55;
 }
 
@@ -66,17 +75,9 @@ html, body {
   50% { transform: rotate(1.6deg) scale(1.02); }
 }
 
-@keyframes swaySlow2 {
-  0%, 100% { transform: rotate(180deg) scale(1); }
-  50% { transform: rotate(181.6deg) scale(1.02); }
-}
-
-/* --- MAIN STAGE (ALWAYS ABOVE FLOWERS) --- */
-#stage {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  overflow: hidden;
+@keyframes swayBr {
+  0%, 100% { transform: rotate(90deg) scale(1); }
+  50% { transform: rotate(91.6deg) scale(1.02); }
 }
 
 #fibreCanvas, #ringCanvas {
@@ -107,7 +108,7 @@ html, body {
   display: none !important;
 }
 
-/* --- HEADER --- */
+/* --- HEADER (STRICTLY ON TOP AT Z-INDEX 30) --- */
 .nav {
   position: fixed;
   top: 0;
@@ -159,7 +160,7 @@ html, body {
   display: inline-flex;
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   border: 1px solid var(--line);
   font-size: 10px;
   font-weight: 600;
@@ -189,7 +190,7 @@ html, body {
 /* --- STAGE 1: HERO --- */
 .stage-view {
   position: fixed;
-  z-index: 20;
+  z-index: 25;
 }
 
 .hero {
@@ -395,11 +396,11 @@ input[type="text"]:focus {
   color: var(--muted);
 }
 
-/* --- STAGE 2: RING HUD --- */
+/* --- STAGE 2: RING HUD (STRICTLY ABOVE FLOWERS AT Z-INDEX 25) --- */
 .ring-hud {
   position: fixed;
   inset: 0;
-  z-index: 15;
+  z-index: 25;
   pointer-events: none;
 }
 
@@ -439,7 +440,7 @@ input[type="text"]:focus {
   gap: 14px;
   padding: 8px 16px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.96);
   border: 1px solid var(--line);
   font-size: 12px;
   font-weight: 600;
@@ -475,7 +476,7 @@ input[type="text"]:focus {
   width: 100%;
   max-height: 100%;
   overflow-y: auto;
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.97);
   border: 1px solid var(--line);
   border-radius: 22px;
   padding: 0 24px 22px;
@@ -657,9 +658,9 @@ input[type="text"]:focus {
 }
 
 @media (max-width: 820px), (max-aspect-ratio: 1/1) {
-  .floral-tr { width: 150px; top: -28px; right: -28px; opacity: 0.55; }
-  .floral-bl { width: 150px; bottom: -28px; left: -28px; opacity: 0.55; }
-  .floral-tl { width: 115px; top: -22px; left: -22px; opacity: 0.42; }
+  .floral-tr { width: 125px; top: -32px; right: -32px; opacity: 0.45; }
+  .floral-tl { width: 115px; top: -28px; left: -28px; opacity: 0.38; }
+  .floral-br { width: 185px; bottom: -22px; right: -22px; opacity: 0.8; }
 
   .nav {
     padding: 0 18px;
@@ -688,7 +689,9 @@ input[type="text"]:focus {
     left: 16px;
     right: 16px;
     bottom: 18px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
   }
 
   .project-panel {
