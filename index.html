@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Geist:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=9" />
+  <link rel="stylesheet" href="css/style.css?v=10" />
 </head>
 <body>
   <!-- Pearl Bloom SVG Floral Definitions -->
@@ -54,12 +54,12 @@
     </defs>
   </svg>
 
-  <!-- Corner Floral Bouquets (Always Behind UI) -->
-  <svg class="floral-corner floral-tr" viewBox="0 0 280 280" aria-hidden="true"><use href="#pearlBouquet" /></svg>
-  <svg class="floral-corner floral-bl" viewBox="0 0 280 280" aria-hidden="true"><use href="#pearlBouquet" /></svg>
-  <svg class="floral-corner floral-tl" viewBox="0 0 280 280" aria-hidden="true"><use href="#pearlBouquet" transform="scale(-1,1) translate(-280,0)" /></svg>
-
   <div id="stage">
+    <!-- Corner Floral Bouquets INSIDE #stage at z-index: 1 (strictly behind everything) -->
+    <svg class="floral-corner floral-tr" viewBox="0 0 280 280" aria-hidden="true"><use href="#pearlBouquet" /></svg>
+    <svg class="floral-corner floral-br" viewBox="0 0 280 280" aria-hidden="true"><use href="#pearlBouquet" /></svg>
+    <svg class="floral-corner floral-tl" viewBox="0 0 280 280" aria-hidden="true"><use href="#pearlBouquet" transform="scale(-1,1) translate(-280,0)" /></svg>
+
     <canvas id="fibreCanvas"></canvas>
     <canvas id="ringCanvas" class="hidden" tabindex="0" aria-label="3D ring of 2026 memories. Swipe to turn, tap to open."></canvas>
 
@@ -230,9 +230,9 @@
     </section>
   </div>
 
-  <script src="js/config.js?v=9"></script>
-  <script src="js/fibres.js?v=9"></script>
-  <script src="js/ring.js?v=9"></script>
-  <script src="js/app.js?v=9"></script>
+  <script src="js/config.js?v=10"></script>
+  <script src="js/fibres.js?v=10"></script>
+  <script src="js/ring.js?v=10"></script>
+  <script src="js/app.js?v=10"></script>
 </body>
 </html>
