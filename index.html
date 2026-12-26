@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>2026 · Pearl Bloom Monograph</title>
+  <title>Wishes From Your Loved Ones · 2026</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Geist:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=8" />
+  <link rel="stylesheet" href="css/style.css?v=9" />
 </head>
 <body>
   <!-- Pearl Bloom SVG Floral Definitions -->
@@ -54,42 +54,40 @@
     </defs>
   </svg>
 
-  <!-- Corner Floral Bouquets (Guchha) -->
+  <!-- Corner Floral Bouquets (Always Behind UI) -->
   <svg class="floral-corner floral-tr" viewBox="0 0 280 280" aria-hidden="true"><use href="#pearlBouquet" /></svg>
   <svg class="floral-corner floral-bl" viewBox="0 0 280 280" aria-hidden="true"><use href="#pearlBouquet" /></svg>
   <svg class="floral-corner floral-tl" viewBox="0 0 280 280" aria-hidden="true"><use href="#pearlBouquet" transform="scale(-1,1) translate(-280,0)" /></svg>
 
   <div id="stage">
-    <!-- Floating Petals & Soft Silk Aura Canvas -->
     <canvas id="fibreCanvas"></canvas>
-    <!-- Transparent 3D Ring of Memories -->
     <canvas id="ringCanvas" class="hidden" tabindex="0" aria-label="3D ring of 2026 memories. Swipe to turn, tap to open."></canvas>
 
-    <!-- Minimal Header -->
+    <!-- Clean Header -->
     <header class="nav" id="mainNav">
       <div class="nav-brand">
-        <span class="brand-wordmark">MMXXVI</span>
+        <span class="brand-wordmark">With Love · 2026</span>
       </div>
 
       <nav class="nav-steps" aria-label="Chapters">
-        <span data-step="1" class="is-active">01 · PROLOGUE</span>
+        <span data-step="1" class="is-active">01 · WELCOME</span>
         <span data-step="2">02 · 2026 RING</span>
         <span data-step="3">03 · MEMORY</span>
       </nav>
 
       <div class="nav-controls">
-        <span class="nav-edition">PEARL BLOOM</span>
+        <span class="nav-edition">2026 MEMORIES</span>
       </div>
     </header>
 
     <!-- =====================================
-         CHAPTER 1: PROLOGUE (OPENING SCREEN)
+         CHAPTER 1: OPENING SCREEN
          ===================================== -->
     <section class="stage-view hero" id="stage1">
       <div class="pearl-card" id="heroAsk">
         <div class="eyebrow">
           <span class="eyebrow-ring"></span>
-          <span class="scramble" data-text="MEMORIES OF 2026">MEMORIES OF 2026</span>
+          <span class="scramble" data-text="WISHES FROM YOUR LOVED ONES">WISHES FROM YOUR LOVED ONES</span>
         </div>
 
         <h1 class="hero-title">
@@ -125,13 +123,13 @@
 
       <div class="pearl-card hero-checking hidden" id="heroChecking">
         <span class="thin-line-loader"></span>
-        <p id="checkingLabel" class="checking-label">Preparing your edition</p>
+        <p id="checkingLabel" class="checking-label">Preparing your memories</p>
       </div>
 
       <div class="pearl-card hero-welcome hidden" id="heroWelcome">
         <div class="eyebrow">
           <span class="eyebrow-ring"></span>
-          <span>PRIVATE DEDICATION</span>
+          <span>WISHES FROM YOUR LOVED ONES</span>
         </div>
 
         <h1 class="hero-title">
@@ -144,7 +142,7 @@
         </p>
 
         <div id="secretVipBox" class="dedication-note hidden">
-          <span class="note-kicker">PRIVATE MARGIN NOTE</span>
+          <span class="note-kicker">PRIVATE NOTE FOR YOU</span>
           <p id="secretVipText"></p>
         </div>
 
@@ -165,7 +163,7 @@
       <div class="ring-lead">
         <span class="eyebrow" style="margin-bottom: 4px;">
           <span class="eyebrow-ring"></span>
-          <span>RING I · 2026 MEMORIES</span>
+          <span>WISHES FROM YOUR LOVED ONES</span>
         </span>
         <p>Swipe left or right to spin the ring, then tap the front card to open.</p>
       </div>
@@ -184,7 +182,7 @@
     </div>
 
     <!-- =====================================
-         CHAPTER 3: OPENED PLATE (MEMORIES ONLY - NO 2027 BUTTON)
+         CHAPTER 3: OPENED PLATE (MEMORIES ONLY)
          ===================================== -->
     <section class="stage-view project-panel hidden" id="stage3">
       <div class="project-sheet">
@@ -232,9 +230,9 @@
     </section>
   </div>
 
-  <script src="js/config.js?v=8"></script>
-  <script src="js/fibres.js?v=8"></script>
-  <script src="js/ring.js?v=8"></script>
-  <script src="js/app.js?v=8"></script>
+  <script src="js/config.js?v=9"></script>
+  <script src="js/fibres.js?v=9"></script>
+  <script src="js/ring.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
 </body>
 </html>
