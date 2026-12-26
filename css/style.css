@@ -6,7 +6,7 @@
   --accent: #d97c8f;
   --gold: #c79a63;
   --leaf: #688672;
-  --card-bg: rgba(255, 255, 255, 0.88);
+  --card-bg: rgba(255, 255, 255, 0.94);
   --line: rgba(38, 46, 61, 0.12);
   --u: min(calc(100vw / 1440), calc(100vh / 900));
   --font-ui: 'Geist', Arial, sans-serif;
@@ -31,9 +31,51 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* --- LUSH FLORAL BOUQUETS (STRICTLY IN BACKGROUND) --- */
+.floral-corner {
+  position: fixed;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.72;
+}
+
+.floral-tr {
+  top: -36px;
+  right: -36px;
+  width: min(300px, 48vw);
+  animation: swaySlow 8s ease-in-out infinite;
+}
+
+.floral-bl {
+  bottom: -36px;
+  left: -36px;
+  width: min(280px, 46vw);
+  transform: rotate(180deg);
+  animation: swaySlow2 9s ease-in-out infinite;
+}
+
+.floral-tl {
+  top: -30px;
+  left: -30px;
+  width: min(190px, 34vw);
+  opacity: 0.55;
+}
+
+@keyframes swaySlow {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(1.6deg) scale(1.02); }
+}
+
+@keyframes swaySlow2 {
+  0%, 100% { transform: rotate(180deg) scale(1); }
+  50% { transform: rotate(181.6deg) scale(1.02); }
+}
+
+/* --- MAIN STAGE (ALWAYS ABOVE FLOWERS) --- */
 #stage {
   position: fixed;
   inset: 0;
+  z-index: 5;
   overflow: hidden;
 }
 
@@ -65,53 +107,14 @@ html, body {
   display: none !important;
 }
 
-/* --- LUSH FLORAL BOUQUETS (GUCHHA) --- */
-.floral-corner {
-  position: fixed;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.floral-tr {
-  top: -22px;
-  right: -22px;
-  width: min(360px, 66vw);
-  animation: swaySlow 8s ease-in-out infinite;
-}
-
-.floral-bl {
-  bottom: -18px;
-  left: -26px;
-  width: min(320px, 60vw);
-  transform: rotate(180deg);
-  animation: swaySlow2 9s ease-in-out infinite;
-}
-
-.floral-tl {
-  top: -18px;
-  left: -18px;
-  width: min(210px, 40vw);
-  opacity: 0.78;
-}
-
-@keyframes swaySlow {
-  0%, 100% { transform: rotate(0deg) scale(1); }
-  50% { transform: rotate(1.8deg) scale(1.02); }
-}
-
-@keyframes swaySlow2 {
-  0%, 100% { transform: rotate(180deg) scale(1); }
-  50% { transform: rotate(181.8deg) scale(1.02); }
-}
-
 /* --- HEADER --- */
 .nav {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: 70px;
-  padding: 0 42px;
+  height: 66px;
+  padding: 0 36px;
   display: flex;
   align-items: center;
   z-index: 30;
@@ -125,10 +128,11 @@ html, body {
 
 .brand-wordmark {
   font-family: var(--font-serif);
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: var(--ink);
+  white-space: nowrap;
 }
 
 .nav-steps {
@@ -155,12 +159,13 @@ html, body {
   display: inline-flex;
   padding: 6px 14px;
   border-radius: 999px;
-  background: var(--card-bg);
+  background: rgba(255, 255, 255, 0.92);
   border: 1px solid var(--line);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   color: var(--accent);
+  white-space: nowrap;
 }
 
 .ctrl-link {
@@ -192,7 +197,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 80px 20px 30px;
+  padding: 76px 20px 30px;
 }
 
 .pearl-card {
@@ -203,7 +208,7 @@ html, body {
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--line);
   border-radius: 26px;
-  padding: 36px 30px;
+  padding: 34px 28px;
   box-shadow: 0 24px 65px rgba(38, 46, 61, 0.08);
   animation: fadeSlide 0.6s ease;
 }
@@ -212,9 +217,9 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.2em;
   color: var(--accent);
   margin-bottom: 14px;
 }
@@ -225,6 +230,7 @@ html, body {
   border-radius: 50%;
   border: 1.5px solid var(--accent);
   display: inline-block;
+  flex-shrink: 0;
 }
 
 .hero-title {
@@ -325,7 +331,7 @@ input[type="text"]:focus {
 }
 
 .btn-ghost {
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.85);
   border: 1px solid var(--line);
   padding: 11px 18px;
   border-radius: 999px;
@@ -399,8 +405,8 @@ input[type="text"]:focus {
 
 .ring-lead {
   position: fixed;
-  top: 72px;
-  left: 42px;
+  top: 70px;
+  left: 36px;
   max-width: 420px;
 }
 
@@ -412,13 +418,13 @@ input[type="text"]:focus {
 
 .ring-bottom-bar {
   position: fixed;
-  left: 42px;
-  right: 42px;
-  bottom: 26px;
+  left: 36px;
+  right: 36px;
+  bottom: 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
   pointer-events: none;
 }
 
@@ -430,12 +436,12 @@ input[type="text"]:focus {
 .ring-caption {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   padding: 8px 16px;
   border-radius: 999px;
-  background: var(--card-bg);
+  background: rgba(255, 255, 255, 0.94);
   border: 1px solid var(--line);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
 }
@@ -452,9 +458,9 @@ input[type="text"]:focus {
 /* --- STAGE 3: OPENED PLATE (MEMORIES ONLY) --- */
 .project-panel {
   left: 50%;
-  right: 42px;
-  top: 76px;
-  bottom: 24px;
+  right: 36px;
+  top: 74px;
+  bottom: 22px;
   display: flex;
   align-items: center;
   animation: fadeSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -469,26 +475,28 @@ input[type="text"]:focus {
   width: 100%;
   max-height: 100%;
   overflow-y: auto;
-  background: var(--card-bg);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(255, 255, 255, 0.96);
   border: 1px solid var(--line);
   border-radius: 22px;
-  padding: 22px 26px;
-  box-shadow: 0 24px 65px rgba(38, 46, 61, 0.1);
+  padding: 0 24px 22px;
+  box-shadow: 0 24px 65px rgba(38, 46, 61, 0.12);
 }
 
 .sheet-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: rgba(255, 255, 255, 0.98);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 12px;
-  margin-bottom: 14px;
+  padding: 16px 0 12px;
+  margin-bottom: 12px;
   border-bottom: 1px solid var(--line);
 }
 
 .sheet-header {
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .sheet-index {
@@ -500,7 +508,7 @@ input[type="text"]:focus {
 
 .sheet-title {
   font-family: var(--font-serif);
-  font-size: 32px;
+  font-size: 30px;
   font-weight: 600;
   color: var(--ink);
 }
@@ -508,13 +516,13 @@ input[type="text"]:focus {
 .film-frame {
   position: relative;
   width: 100%;
-  min-height: 200px;
-  max-height: 360px;
+  min-height: 190px;
+  max-height: 340px;
   border-radius: 14px;
   border: 1px solid var(--line);
   background: #1b151a;
   overflow: hidden;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -523,14 +531,14 @@ input[type="text"]:focus {
 .film-frame video {
   width: 100%;
   height: auto;
-  max-height: 358px;
+  max-height: 338px;
   object-fit: contain;
   display: block;
 }
 
 #ambientFilmCanvas {
   width: 100%;
-  height: 200px;
+  height: 190px;
   display: block;
 }
 
@@ -541,7 +549,7 @@ input[type="text"]:focus {
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.2em;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.8);
   pointer-events: none;
 }
 
@@ -552,7 +560,7 @@ input[type="text"]:focus {
   z-index: 3;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   border: 1px solid var(--line);
   color: var(--ink);
   font-family: var(--font-ui);
@@ -563,7 +571,7 @@ input[type="text"]:focus {
 }
 
 .sher-plaque {
-  padding: 12px 0 12px 18px;
+  padding: 10px 0 10px 16px;
   border-left: 2px solid var(--accent);
   margin-bottom: 12px;
 }
@@ -575,7 +583,7 @@ input[type="text"]:focus {
 .urdu-sher {
   font-family: var(--font-ur);
   font-size: 17px;
-  line-height: 2.35;
+  line-height: 2.3;
   color: var(--ink);
   white-space: pre-line;
   text-align: right;
@@ -594,7 +602,7 @@ input[type="text"]:focus {
   font-size: 14px;
   line-height: 1.65;
   color: var(--muted);
-  margin: 14px 0 16px;
+  margin: 12px 0 14px;
 }
 
 .thought-release {
@@ -643,15 +651,23 @@ input[type="text"]:focus {
 }
 
 .sheet-footer {
-  margin-top: 20px;
+  margin-top: 18px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
 }
 
 @media (max-width: 820px), (max-aspect-ratio: 1/1) {
+  .floral-tr { width: 150px; top: -28px; right: -28px; opacity: 0.55; }
+  .floral-bl { width: 150px; bottom: -28px; left: -28px; opacity: 0.55; }
+  .floral-tl { width: 115px; top: -22px; left: -22px; opacity: 0.42; }
+
   .nav {
-    padding: 0 20px;
-    height: 62px;
+    padding: 0 18px;
+    height: 60px;
+  }
+
+  .brand-wordmark {
+    font-size: 19px;
   }
 
   .nav-steps {
@@ -659,40 +675,40 @@ input[type="text"]:focus {
   }
 
   .pearl-card {
-    padding: 28px 22px;
+    padding: 26px 20px;
   }
 
   .ring-lead {
-    top: 66px;
+    top: 62px;
     left: 18px;
     right: 18px;
   }
 
   .ring-bottom-bar {
-    left: 18px;
-    right: 18px;
-    bottom: 20px;
+    left: 16px;
+    right: 16px;
+    bottom: 18px;
     flex-wrap: wrap;
   }
 
   .project-panel {
-    left: 14px;
-    right: 14px;
-    top: 32vh;
-    bottom: 14px;
+    left: 12px;
+    right: 12px;
+    top: 30vh;
+    bottom: 12px;
     align-items: stretch;
   }
 
   .project-sheet {
-    padding: 18px;
+    padding: 0 16px 18px;
   }
 
   .film-frame {
-    max-height: 280px;
+    max-height: 240px;
   }
 
   .film-frame video {
-    max-height: 278px;
+    max-height: 238px;
   }
 
   .thought-row {
