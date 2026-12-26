@@ -1,7 +1,7 @@
 (function () {
   const canvas = document.getElementById("ringCanvas");
   if (!canvas) return;
-  const gl = canvas.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "high-performance" });
+  const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "high-performance" });
   if (!gl) return;
 
   const anisoExt = gl.getExtension("EXT_texture_filter_anisotropic") ||
@@ -10,11 +10,11 @@
   const maxAniso = anisoExt ? Math.min(8, gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 0;
 
   const MOOD_DEFS = [
-    { id: "heartbreak", num: "01", title: "DEAR ZINDAGI", sub: "2026 · Ek Khamosh Khat", c1: "#8f4a32", c2: "#1c0e18", border: true, style: "sunset", img: "images/plate1.jpg" },
-    { id: "debt",       num: "02", title: "WEIGHT",       sub: "Karz, Struggle & Patience", c1: "#23253a", c2: "#0e101c", border: false, style: "lines", img: "" },
-    { id: "mixed",      num: "03", title: "EQUINOX",      sub: "Dhoop & Chhaon", c1: "#332519", c2: "#17100a", border: false, style: "split", img: "" },
-    { id: "love",       num: "04", title: "DEVOTION",     sub: "Naye Rishte & Sukoon", c1: "#4a192c", c2: "#1c0911", border: true, style: "eclipse", img: "" },
-    { id: "blessing",   num: "05", title: "GRACE",        sub: "Barkat, Asani & Shukar", c1: "#3f2e12", c2: "#181105", border: false, style: "horizon", img: "" }
+    { id: "heartbreak", num: "01", title: "DEAR ZINDAGI", sub: "2026 · Ek Khamosh Khat", c1: "#fff2f4", c2: "#f5dce1", style: "sunset", img: "images/plate1.jpg" },
+    { id: "debt",       num: "02", title: "WEIGHT",       sub: "Karz, Struggle & Patience", c1: "#f5f7fb", c2: "#e3e8f2", style: "lines", img: "" },
+    { id: "mixed",      num: "03", title: "EQUINOX",      sub: "Dhoop & Chhaon", c1: "#fdf8f0", c2: "#f2e5d2", style: "split", img: "" },
+    { id: "love",       num: "04", title: "DEVOTION",     sub: "Naye Rishte & Sukoon", c1: "#fff0f4", c2: "#f8d5df", style: "eclipse", img: "" },
+    { id: "blessing",   num: "05", title: "GRACE",        sub: "Barkat, Asani & Shukar", c1: "#fbf7ef", c2: "#f2e5cb", style: "horizon", img: "" }
   ];
 
   const PRINTS = [];
@@ -22,8 +22,8 @@
     const m = MOOD_DEFS[i % 5];
     PRINTS.push({
       index: i, ...m,
-      baseW: [194, 198, 188, 196, 202][i % 5],
-      baseH: [292, 304, 284, 298, 306][i % 5],
+      baseW: [194, 196, 188, 196, 200][i % 5],
+      baseH: [292, 300, 284, 296, 304][i % 5],
       gap: 40,
       sway: 0, swayV: 0, flare: 0, flareV: 0, roll: 0,
       scale: 1, focus: 1,
@@ -50,13 +50,18 @@
     c.width = W; c.height = H;
     const ctx = c.getContext("2d");
 
-    if (p.border) {
-      ctx.fillStyle = "#f5f2f6";
-      ctx.fillRect(0, 0, W, H);
-    }
-    const pad = p.border ? 58 : 0;
+    // Crisp Pearl White Paper Frame
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle paper border hairline
+    ctx.strokeStyle = "rgba(38, 46, 61, 0.12)";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, W - 4, H - 4);
+
+    const pad = 48;
     const pw = W - pad * 2;
-    const ph = p.border ? H - pad * 2.5 : H;
+    const ph = H - pad * 2.55;
 
     ctx.save();
     ctx.beginPath();
@@ -67,15 +72,26 @@
       const scale = Math.max(pw / loadedImg.width, ph / loadedImg.height);
       const dw = loadedImg.width * scale;
       const dh = loadedImg.height * scale;
-      const dx = pad + (pw - dw) * 0.5;
-      const dy = pad + (ph - dh) * 0.5;
-      ctx.drawImage(loadedImg, dx, dy, dw, dh);
+      ctx.drawImage(loadedImg, pad + (pw - dw) * 0.5, pad + (ph - dh) * 0.5, dw, dh);
 
-      const vig = ctx.createLinearGradient(0, pad + ph * 0.48, 0, pad + ph);
-      vig.addColorStop(0, "rgba(18, 8, 16, 0)");
-      vig.addColorStop(1, "rgba(18, 8, 16, 0.84)");
+      const vig = ctx.createLinearGradient(0, pad + ph * 0.52, 0, pad + ph);
+      vig.addColorStop(0, "rgba(28, 18, 24, 0)");
+      vig.addColorStop(1, "rgba(28, 18, 24, 0.78)");
       ctx.fillStyle = vig;
       ctx.fillRect(pad, pad, pw, ph);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+      ctx.font = "600 32px Geist, sans-serif";
+      ctx.fillText(`PLATE ${p.num}`, W * 0.5, pad + 105);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 66px Geist, sans-serif";
+      ctx.fillText(p.title, W * 0.5, pad + ph - 150);
+
+      ctx.fillStyle = "rgba(255, 240, 244, 0.9)";
+      ctx.font = "500 30px Geist, sans-serif";
+      ctx.fillText(p.sub.toUpperCase(), W * 0.5, pad + ph - 88);
     } else {
       const g = ctx.createLinearGradient(0, pad, 0, pad + ph);
       g.addColorStop(0, p.c1);
@@ -83,68 +99,61 @@
       ctx.fillStyle = g;
       ctx.fillRect(pad, pad, pw, ph);
 
-      ctx.strokeStyle = "rgba(247, 230, 196, 0.35)";
+      // Soft botanical & editorial motifs in Pearl Bloom palette
+      ctx.strokeStyle = "rgba(217, 124, 143, 0.45)";
       if (p.style === "sunset") {
         const sky = ctx.createLinearGradient(0, pad, 0, pad + ph * 0.68);
-        sky.addColorStop(0, "#7c4b52");
-        sky.addColorStop(0.55, "#e08e45");
-        sky.addColorStop(1, "#ffdf8e");
+        sky.addColorStop(0, "#f5d5dc");
+        sky.addColorStop(0.55, "#f7be8b");
+        sky.addColorStop(1, "#fff1c7");
         ctx.fillStyle = sky;
         ctx.fillRect(pad, pad, pw, ph * 0.68);
 
-        const sun = ctx.createRadialGradient(pad + pw * 0.35, pad + ph * 0.56, 15, pad + pw * 0.35, pad + ph * 0.56, 360);
-        sun.addColorStop(0, "#fffbe8");
-        sun.addColorStop(0.35, "rgba(255, 214, 120, 0.7)");
-        sun.addColorStop(1, "rgba(255, 160, 70, 0)");
-        ctx.fillStyle = sun;
-        ctx.fillRect(pad, pad, pw, ph);
-
         const water = ctx.createLinearGradient(0, pad + ph * 0.65, 0, pad + ph);
-        water.addColorStop(0, "#e6b87d");
-        water.addColorStop(0.4, "#4b3035");
-        water.addColorStop(1, "#160a14");
+        water.addColorStop(0, "#f5d09c");
+        water.addColorStop(1, "#b88a7d");
         ctx.fillStyle = water;
         ctx.fillRect(pad, pad + ph * 0.65, pw, ph * 0.35);
       } else if (p.style === "lines") {
-        for (let i = 0; i < 18; i++) {
+        for (let i = 0; i < 16; i++) {
           ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(pad, pad + 340 + i * 48); ctx.lineTo(pad + pw, pad + 400 + i * 48); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(pad, pad + 320 + i * 48); ctx.lineTo(pad + pw, pad + 380 + i * 48); ctx.stroke();
         }
       } else if (p.style === "split") {
-        ctx.fillStyle = "rgba(247, 230, 196, 0.14)";
+        ctx.fillStyle = "rgba(199, 154, 99, 0.14)";
         ctx.fillRect(pad, pad, pw * 0.5, ph);
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(W * 0.5, H * 0.45, 190, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(W * 0.5, H * 0.45, 185, 0, Math.PI * 2); ctx.stroke();
       } else if (p.style === "eclipse") {
-        const rg = ctx.createRadialGradient(W * 0.5, H * 0.42, 80, W * 0.5, H * 0.42, 360);
-        rg.addColorStop(0, "rgba(247, 230, 196, 0.58)");
-        rg.addColorStop(1, "rgba(231, 189, 100, 0)");
+        const rg = ctx.createRadialGradient(W * 0.5, H * 0.42, 60, W * 0.5, H * 0.42, 340);
+        rg.addColorStop(0, "rgba(217, 124, 143, 0.45)");
+        rg.addColorStop(1, "rgba(217, 124, 143, 0)");
         ctx.fillStyle = rg; ctx.fillRect(pad, pad, pw, ph);
-        ctx.fillStyle = p.c2; ctx.beginPath(); ctx.arc(W * 0.5, H * 0.42, 148, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(W * 0.5, H * 0.42, 130, 0, Math.PI * 2); ctx.fill();
       } else {
-        const rg = ctx.createRadialGradient(W * 0.5, H * 0.6, 20, W * 0.5, H * 0.6, 520);
-        rg.addColorStop(0, "rgba(247, 230, 196, 0.72)");
-        rg.addColorStop(1, "rgba(231, 189, 100, 0)");
+        const rg = ctx.createRadialGradient(W * 0.5, H * 0.55, 20, W * 0.5, H * 0.55, 480);
+        rg.addColorStop(0, "rgba(199, 154, 99, 0.45)");
+        rg.addColorStop(1, "rgba(199, 154, 99, 0)");
         ctx.fillStyle = rg; ctx.fillRect(pad, pad, pw, ph);
         ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(pad, H * 0.6); ctx.lineTo(pad + pw, H * 0.6); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pad, H * 0.55); ctx.lineTo(pad + pw, H * 0.55); ctx.stroke();
       }
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#d97c8f";
+      ctx.font = "600 32px Geist, sans-serif";
+      ctx.fillText(`PLATE ${p.num}`, W * 0.5, pad + 105);
+
+      ctx.fillStyle = "#262e3d";
+      ctx.font = "700 62px Geist, sans-serif";
+      ctx.fillText(p.title, W * 0.5, pad + ph - 150);
+
+      ctx.fillStyle = "#6b7385";
+      ctx.font = "500 30px Geist, sans-serif";
+      ctx.fillText(p.sub.toUpperCase(), W * 0.5, pad + ph - 88);
     }
 
-    ctx.textAlign = "center";
-    ctx.fillStyle = "rgba(255, 245, 228, 0.9)";
-    ctx.font = "600 34px Geist, sans-serif";
-    ctx.fillText(`PLATE ${p.num}`, W * 0.5, pad + 115);
-
-    ctx.fillStyle = "#fff8eb";
-    ctx.font = "700 66px Geist, sans-serif";
-    ctx.fillText(p.title, W * 0.5, pad + ph - 165);
-
-    ctx.fillStyle = "rgba(247, 230, 196, 0.85)";
-    ctx.font = "500 32px Geist, sans-serif";
-    ctx.fillText(p.sub.toUpperCase(), W * 0.5, pad + ph - 98);
     ctx.restore();
-
     return c;
   }
 
@@ -206,18 +215,18 @@
     in vec2 vUv;
     in vec3 vNormal, vWorldPos;
     uniform sampler2D uTex;
-    uniform vec3 uEyePos, uPageCol;
-    uniform float uRoll, uDark, uFocus;
+    uniform vec3 uEyePos;
+    uniform float uRoll, uFocus;
     out vec4 fragColor;
     void main() {
       if (vUv.y > 1.0 - uRoll) discard;
       bool isFront = dot(vNormal, normalize(uEyePos - vWorldPos)) >= 0.0;
       vec2 uv = isFront ? vUv : vec2(1.0 - vUv.x, vUv.y);
       vec3 col = texture(uTex, uv).rgb;
-      col *= (0.90 + 0.12 * dot(isFront ? vNormal : -vNormal, normalize(vec3(-0.45, 0.35, 0.82)))) * uFocus;
+      col *= (0.94 + 0.08 * dot(isFront ? vNormal : -vNormal, normalize(vec3(-0.45, 0.35, 0.82)))) * uFocus;
       if (!isFront) {
-        float mixAmt = mix(0.68, 0.38, uDark);
-        col = mix(col, uPageCol, mixAmt);
+        // Soft pearl-blush paper back
+        col = mix(col, vec3(0.99, 0.96, 0.97), 0.72);
       }
       fragColor = vec4(col, 1.0);
     }
@@ -313,7 +322,6 @@
     canvas.width = Math.max(1, Math.floor(W * dpr));
     canvas.height = Math.max(1, Math.floor(H * dpr));
 
-    // Proportioned so the circular 3D ring + side cards stay clearly visible around the larger front card
     S = (W / H <= 1.05)
       ? Math.min(0.48 * H / 504, W / 410)
       : Math.min(W / 1140, Math.min(0.58 * H, Math.max(560, 0.32 * W)) / 504);
@@ -336,9 +344,6 @@
   let openP = 0, openTarget = 0, openedIndex = -1;
   let isDragging = false, dragMoved = false, startX = 0, startY = 0, startPos = 0, dragVel = 0;
   let wheelIdle = null, prevPx = posToPixels(0), prevVelPx = 0, lastVp = null, lastCurv = 0;
-  let darkVal = 1, darkTarget = 1;
-
-  window.setRingDark = (isDark) => { darkTarget = isDark ? 1 : 0; };
 
   function wrapDelta(from, to) {
     const n = PRINTS.length; let d = (to - from) % n;
@@ -443,7 +448,6 @@
     requestAnimationFrame(frame);
     if (canvas.classList.contains("hidden")) { lastTime = now; return; }
 
-    darkVal += (darkTarget - darkVal) * 0.1;
     const rawDt = Math.min(1 / 30, Math.max(1 / 240, (now - lastTime) * 0.001));
     lastTime = now;
     const dt = rawDt / 2;
@@ -477,17 +481,16 @@
     if (titleEl) titleEl.textContent = PRINTS[frontIdx].title;
     if (openBtnText) openBtnText.textContent = `OPEN ${PRINTS[frontIdx].title}`;
 
-    // Fixed steady 11.5 deg 3D gallery angle so the whole circular ring is clearly seen in one fixed place
     const flat = openP * openP, curvature = (1 - flat) / R; lastCurv = curvature;
     const fixedPitch = 0.20 * (1 - openP);
     const fov = Math.PI / 6;
     const D = (H / 2) / Math.tan(fov / 2), op = openedIndex >= 0 ? PRINTS[openedIndex] : PRINTS[frontIdx];
     const isNarrow = W <= 820 || W / H <= 1.05;
-    const tZoom = isNarrow ? Math.min((0.26 * H) / op.h, (0.72 * W) / op.w) : Math.max(1, Math.min((0.68 * H) / op.h, (0.38 * W) / op.w));
+    const tZoom = isNarrow ? Math.min((0.24 * H) / op.h, (0.72 * W) / op.w) : Math.max(1, Math.min((0.68 * H) / op.h, (0.38 * W) / op.w));
     const zoom = 1 + (tZoom - 1) * openP;
 
     const baseLift = -H0 * 0.44;
-    const openTop = isNarrow ? 68 : (H / 2 - zoom * (op.h * 0.5 + 8 * U));
+    const openTop = isNarrow ? 66 : (H / 2 - zoom * (op.h * 0.5 + 8 * U));
     const lift = baseLift + (((openTop - H / 2) / zoom) - baseLift) * openP;
     const pan = (isNarrow ? 0 : (W / 2 - 0.25 * W) / zoom) * openP;
     const baseDist = R + D * 1.12;
@@ -497,12 +500,9 @@
     const vp = mulMat4(perspective(fov, W / H, 20, 16000, (2 * 0.04 * H0 * (1 - openP)) / H), lookAt(eye, [pan, lift, 0]));
     lastVp = vp;
 
-    const bgR = 0.973 + (0.075 - 0.973) * darkVal;
-    const bgG = 0.953 + (0.031 - 0.953) * darkVal;
-    const bgB = 0.937 + (0.086 - 0.937) * darkVal;
-
+    // Transparent clear so Pearl White floral bouquets & petals show behind the 3D ring!
     gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.clearColor(bgR, bgG, bgB, 1.0);
+    gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
 
@@ -512,20 +512,17 @@
     gl.uniform1f(gl.getUniformLocation(pPrint, "uCurvature"), curvature);
     gl.uniform1f(gl.getUniformLocation(pPrint, "uRadius"), R);
     gl.uniform3fv(gl.getUniformLocation(pPrint, "uEyePos"), eye);
-    gl.uniform3f(gl.getUniformLocation(pPrint, "uPageCol"), bgR, bgG, bgB);
-    gl.uniform1f(gl.getUniformLocation(pPrint, "uDark"), darkVal);
     gl.uniform1i(gl.getUniformLocation(pPrint, "uTex"), 0);
 
     PRINTS.forEach((p) => {
       if (p.roll >= 0.992) return;
       let off = p.railPos - curPx; while (off > CIRC / 2) off -= CIRC; while (off < -CIRC / 2) off += CIRC;
 
-      // Front card grows larger (1.26x), others stay smaller (0.72x)
       const angle = off * curvature;
       const frontness = Math.pow(Math.max(0, Math.cos(angle)), 4.5);
       const ringScale = 0.72 + 0.54 * frontness;
       p.scale = ringScale + (1.0 - ringScale) * openP;
-      p.focus = (0.72 + 0.28 * frontness) + (1.0 - (0.72 + 0.28 * frontness)) * openP;
+      p.focus = (0.82 + 0.18 * frontness) + (1.0 - (0.82 + 0.18 * frontness)) * openP;
 
       const sw = p.w * p.scale, sh = p.h * p.scale;
       const dSway = 0.2 * sh * Math.tanh(p.sway / (0.2 * sh));
@@ -543,6 +540,7 @@
       gl.drawElements(gl.TRIANGLES, idxs.length, gl.UNSIGNED_SHORT, 0);
     });
 
+    // Dusty blush-pearl dotted rail
     gl.useProgram(pDot); gl.bindVertexArray(vaoDot);
     gl.uniformMatrix4fv(gl.getUniformLocation(pDot, "uViewProj"), false, vp);
     gl.uniform1f(gl.getUniformLocation(pDot, "uCurvature"), curvature);
@@ -550,7 +548,7 @@
     gl.uniform1f(gl.getUniformLocation(pDot, "uSize"), 6.2 * U);
     gl.uniform1f(gl.getUniformLocation(pDot, "uYOffset"), 12.0 * U);
     gl.uniform1f(gl.getUniformLocation(pDot, "uZPush"), 0.0);
-    gl.uniform3f(gl.getUniformLocation(pDot, "uColor"), 0.78 - 0.34 * darkVal, 0.70 - 0.42 * darkVal, 0.76 - 0.32 * darkVal);
+    gl.uniform3f(gl.getUniformLocation(pDot, "uColor"), 0.85, 0.72, 0.76);
 
     const totalDots = Math.round(CIRC / (18 * U));
     for (let i = 0; i < totalDots; i++) {
@@ -559,17 +557,18 @@
       gl.drawArrays(gl.TRIANGLE_FAN, 0, 12);
     }
 
+    // Slate-Navy center front marker
     if (openP < 0.8) {
       gl.bindVertexArray(vaoSq);
       gl.uniform1f(gl.getUniformLocation(pDot, "uX"), 0.0);
       gl.uniform1f(gl.getUniformLocation(pDot, "uSize"), 15 * U);
       gl.uniform1f(gl.getUniformLocation(pDot, "uZPush"), 1.5);
-      gl.uniform3f(gl.getUniformLocation(pDot, "uColor"), 0.21 + 0.76 * darkVal, 0.06 + 0.88 * darkVal, 0.21 + 0.75 * darkVal);
+      gl.uniform3f(gl.getUniformLocation(pDot, "uColor"), 0.149, 0.180, 0.239);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
       gl.uniform1f(gl.getUniformLocation(pDot, "uSize"), 8.5 * U);
       gl.uniform1f(gl.getUniformLocation(pDot, "uZPush"), 2.5);
-      gl.uniform3f(gl.getUniformLocation(pDot, "uColor"), bgR, bgG, bgB);
+      gl.uniform3f(gl.getUniformLocation(pDot, "uColor"), 1.0, 0.96, 0.97);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
   }
