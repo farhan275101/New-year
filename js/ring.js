@@ -10,11 +10,11 @@
   const maxAniso = anisoExt ? Math.min(8, gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 0;
 
   const MOOD_DEFS = [
-    { id: "heartbreak", num: "01", title: "DEAR ZINDAGI", sub: "2026 · Ek Khamosh Khat", c1: "#fff2f4", c2: "#f5dce1", style: "sunset", img: "images/plate1.jpg" },
-    { id: "debt",       num: "02", title: "WEIGHT",       sub: "Karz, Struggle & Patience", c1: "#f5f7fb", c2: "#e3e8f2", style: "lines", img: "" },
-    { id: "mixed",      num: "03", title: "EQUINOX",      sub: "Dhoop & Chhaon", c1: "#fdf8f0", c2: "#f2e5d2", style: "split", img: "" },
-    { id: "love",       num: "04", title: "DEVOTION",     sub: "Naye Rishte & Sukoon", c1: "#fff0f4", c2: "#f8d5df", style: "eclipse", img: "" },
-    { id: "blessing",   num: "05", title: "GRACE",        sub: "Barkat, Asani & Shukar", c1: "#fbf7ef", c2: "#f2e5cb", style: "horizon", img: "" }
+    { id: "heartbreak", num: "01", title: "DEAR ZINDAGI",     sub: "2026 · Ek Khamosh Khat",   c1: "#fff2f4", c2: "#f5dce1", style: "sunset",  img: "images/plate1.jpg" },
+    { id: "debt",       num: "02", title: "ARE YOU BROKEN ?", sub: "2026 · Dard-e-Dil",        c1: "#fdf3ee", c2: "#eedad3", style: "broken",  img: "images/plate2.jpg" },
+    { id: "mixed",      num: "03", title: "EQUINOX",          sub: "Dhoop & Chhaon",           c1: "#fdf8f0", c2: "#f2e5d2", style: "split",   img: "" },
+    { id: "love",       num: "04", title: "DEVOTION",         sub: "Naye Rishte & Sukoon",     c1: "#fff0f4", c2: "#f8d5df", style: "eclipse", img: "" },
+    { id: "blessing",   num: "05", title: "GRACE",            sub: "Barkat, Asani & Shukar",   c1: "#fbf7ef", c2: "#f2e5cb", style: "horizon", img: "" }
   ];
 
   const PRINTS = [];
@@ -44,17 +44,25 @@
     }
   }
 
+  function drawFittedTitle(ctx, title, x, y, maxW, startSize) {
+    let sz = startSize;
+    ctx.font = `700 ${sz}px Geist, sans-serif`;
+    while (ctx.measureText(title).width > maxW && sz > 36) {
+      sz -= 2;
+      ctx.font = `700 ${sz}px Geist, sans-serif`;
+    }
+    ctx.fillText(title, x, y);
+  }
+
   function paintPrintCanvas(p, loadedImg) {
     const W = 1024, H = 1536;
     const c = document.createElement("canvas");
     c.width = W; c.height = H;
     const ctx = c.getContext("2d");
 
-    // Crisp Pearl White Paper Frame
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle paper border hairline
     ctx.strokeStyle = "rgba(38, 46, 61, 0.12)";
     ctx.lineWidth = 4;
     ctx.strokeRect(2, 2, W - 4, H - 4);
@@ -76,7 +84,7 @@
 
       const vig = ctx.createLinearGradient(0, pad + ph * 0.52, 0, pad + ph);
       vig.addColorStop(0, "rgba(28, 18, 24, 0)");
-      vig.addColorStop(1, "rgba(28, 18, 24, 0.78)");
+      vig.addColorStop(1, "rgba(28, 18, 24, 0.80)");
       ctx.fillStyle = vig;
       ctx.fillRect(pad, pad, pw, ph);
 
@@ -86,8 +94,7 @@
       ctx.fillText(`PLATE ${p.num}`, W * 0.5, pad + 105);
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = "700 66px Geist, sans-serif";
-      ctx.fillText(p.title, W * 0.5, pad + ph - 150);
+      drawFittedTitle(ctx, p.title, W * 0.5, pad + ph - 150, pw - 72, 66);
 
       ctx.fillStyle = "rgba(255, 240, 244, 0.9)";
       ctx.font = "500 30px Geist, sans-serif";
@@ -99,7 +106,6 @@
       ctx.fillStyle = g;
       ctx.fillRect(pad, pad, pw, ph);
 
-      // Soft botanical & editorial motifs in Pearl Bloom palette
       ctx.strokeStyle = "rgba(217, 124, 143, 0.45)";
       if (p.style === "sunset") {
         const sky = ctx.createLinearGradient(0, pad, 0, pad + ph * 0.68);
@@ -114,11 +120,13 @@
         water.addColorStop(1, "#b88a7d");
         ctx.fillStyle = water;
         ctx.fillRect(pad, pad + ph * 0.65, pw, ph * 0.35);
-      } else if (p.style === "lines") {
-        for (let i = 0; i < 16; i++) {
-          ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(pad, pad + 320 + i * 48); ctx.lineTo(pad + pw, pad + 380 + i * 48); ctx.stroke();
-        }
+      } else if (p.style === "broken") {
+        const sun = ctx.createRadialGradient(W * 0.5, H * 0.42, 18, W * 0.5, H * 0.42, 340);
+        sun.addColorStop(0, "rgba(255, 246, 224, 0.95)");
+        sun.addColorStop(0.45, "rgba(224, 168, 126, 0.45)");
+        sun.addColorStop(1, "rgba(217, 124, 143, 0)");
+        ctx.fillStyle = sun;
+        ctx.fillRect(pad, pad, pw, ph);
       } else if (p.style === "split") {
         ctx.fillStyle = "rgba(199, 154, 99, 0.14)";
         ctx.fillRect(pad, pad, pw * 0.5, ph);
@@ -145,8 +153,7 @@
       ctx.fillText(`PLATE ${p.num}`, W * 0.5, pad + 105);
 
       ctx.fillStyle = "#262e3d";
-      ctx.font = "700 62px Geist, sans-serif";
-      ctx.fillText(p.title, W * 0.5, pad + ph - 150);
+      drawFittedTitle(ctx, p.title, W * 0.5, pad + ph - 150, pw - 72, 62);
 
       ctx.fillStyle = "#6b7385";
       ctx.font = "500 30px Geist, sans-serif";
@@ -225,7 +232,6 @@
       vec3 col = texture(uTex, uv).rgb;
       col *= (0.94 + 0.08 * dot(isFront ? vNormal : -vNormal, normalize(vec3(-0.45, 0.35, 0.82)))) * uFocus;
       if (!isFront) {
-        // Soft pearl-blush paper back
         col = mix(col, vec3(0.99, 0.96, 0.97), 0.72);
       }
       fragColor = vec4(col, 1.0);
@@ -500,7 +506,6 @@
     const vp = mulMat4(perspective(fov, W / H, 20, 16000, (2 * 0.04 * H0 * (1 - openP)) / H), lookAt(eye, [pan, lift, 0]));
     lastVp = vp;
 
-    // Transparent clear so Pearl White floral bouquets & petals show behind the 3D ring!
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -540,7 +545,6 @@
       gl.drawElements(gl.TRIANGLES, idxs.length, gl.UNSIGNED_SHORT, 0);
     });
 
-    // Dusty blush-pearl dotted rail
     gl.useProgram(pDot); gl.bindVertexArray(vaoDot);
     gl.uniformMatrix4fv(gl.getUniformLocation(pDot, "uViewProj"), false, vp);
     gl.uniform1f(gl.getUniformLocation(pDot, "uCurvature"), curvature);
@@ -557,7 +561,6 @@
       gl.drawArrays(gl.TRIANGLE_FAN, 0, 12);
     }
 
-    // Slate-Navy center front marker
     if (openP < 0.8) {
       gl.bindVertexArray(vaoSq);
       gl.uniform1f(gl.getUniformLocation(pDot, "uX"), 0.0);
