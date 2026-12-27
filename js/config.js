@@ -11,10 +11,10 @@ const NEW_YEAR_CONFIG = {
     "priya": "Tumhari maujoodgi aur saadgi sabse khaas hai. Hamesha aise hi chamakti rehna."
   },
 
-  // Har Plate ki video ka path (Plate 01 = heartbreak / DEAR ZINDAGI)
+  // Har Plate ki video ka path
   reels: {
-    heartbreak: "videos/plate1.mp4", // <-- Agar video ka naam kuch aur hai toh exact wahi naam likho
-    debt: "",
+    heartbreak: "videos/plate1.mp4", // Plate 01: DEAR ZINDAGI
+    debt: "videos/plate2.mp4",       // Plate 02: ARE YOU BROKEN ?
     mixed: "",
     love: "",
     blessing: ""
