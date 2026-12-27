@@ -10,7 +10,10 @@
   const cfg = window.NEW_YEAR_CONFIG || {
     senderName: "Aapka Apna",
     secretVipNotes: {},
-    reels: { heartbreak: "videos/plate1.mp4" }
+    reels: {
+      heartbreak: "videos/plate1.mp4",
+      debt: "videos/plate2.mp4"
+    }
   };
 
   setText("senderNameText", cfg.senderName || "Aapka Apna");
@@ -57,13 +60,13 @@
     },
     debt: {
       num: "NO 02 / 05",
-      title: "WEIGHT",
-      sher1: "دل ناامید تو نہیں ناکام ہی تو ہے\nلمبی ہے غم کی شام مگر شام ہی تو ہے",
-      poet1: "FAIZ AHMAD FAIZ",
-      sher2: "تو شاہیں ہے، پرواز ہے کام تیرا\nترے سامنے آسماں اور بھی ہیں",
-      poet2: "ALLAMA IQBAL",
-      msg: "Karz, zimmedariyon aur halaat ki sakhti ne tumhe bahut thakaya hoga, par tumhari himmat abhi zinda hai. Guzre waqt ka har sabak aage raasta aasan karega.",
-      releaseLabel: "Apni koi fikr ya bojh yahan likh kar chhod do:",
+      title: "ARE YOU BROKEN ?",
+      sher1: "کون اس گھر کی دیکھ بھال کرے\nروز اک چیز ٹوٹ جاتی ہے",
+      poet1: "JAUN ELIA",
+      sher2: "دل ناامید تو نہیں ناکام ہی تو ہے\nلمبی ہے غم کی شام مگر شام ہی تو ہے",
+      poet2: "FAIZ AHMAD FAIZ",
+      msg: "Agar 2026 ne tumhara dil ya bharosa toda hai, toh khud ko kamzor mat samajhna. Toot kar bhi saans lena aur muskurane ki koshish karna hi asli himmat hai. Yeh waqt bhi guzar jayega.",
+      releaseLabel: "Jo dard kisi ko keh na sake, woh yahan likh kar halka kar do:",
       isJoy: false
     },
     mixed: {
@@ -225,6 +228,8 @@
     if (bInput) bInput.value = "";
 
     show("stage3");
+    const sheet = document.querySelector(".project-sheet");
+    if (sheet) sheet.scrollTop = 0;
 
     const videoEl = byId("reelVideo");
     const filmCanvas = byId("ambientFilmCanvas");
