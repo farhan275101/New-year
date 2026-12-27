@@ -207,7 +207,8 @@
   }
 
   window.onRingCardOpened = function (print) {
-    const mood = (print && print.moodId) || "heartbreak";
+    // FIXED: reads print.id from ring.js properly!
+    const mood = (print && (print.moodId || print.id)) || "heartbreak";
     const data = MOOD_DATA[mood] || MOOD_DATA.heartbreak;
     state.mood = mood;
 
@@ -234,10 +235,14 @@
     const videoEl = byId("reelVideo");
     const filmCanvas = byId("ambientFilmCanvas");
     const soundBtn = byId("soundToggleBtn");
-    const src = (cfg.reels && cfg.reels[mood]) || "";
+    const latestCfg = window.NEW_YEAR_CONFIG || cfg;
+    const src = (latestCfg.reels && latestCfg.reels[mood]) || "";
 
     if (videoEl) {
       videoEl.pause();
+      videoEl.removeAttribute("src");
+      videoEl.load();
+
       if (src) {
         cancelAnimationFrame(filmAnimId);
         if (filmCanvas) filmCanvas.classList.add("hidden");
@@ -283,7 +288,11 @@
   window.onRingCardClosed = function () {
     cancelAnimationFrame(filmAnimId);
     const videoEl = byId("reelVideo");
-    if (videoEl) videoEl.pause();
+    if (videoEl) {
+      videoEl.pause();
+      videoEl.removeAttribute("src");
+      videoEl.load();
+    }
     hide("stage3");
     show("ringHud");
     setStepNav(2);
